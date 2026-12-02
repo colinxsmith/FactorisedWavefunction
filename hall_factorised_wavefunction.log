@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.30)  2 DEC 2026 17:10
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.30)  2 DEC 2026 17:38
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -276,1270 +276,1284 @@ Package pdftex.def Info: h2o_density_surfaces.png  used on input line 71.
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
+File: h2o_density_surfaces.png Graphic file (type png)
+<use h2o_density_surfaces.png>
+Package pdftex.def Info: h2o_density_surfaces.png  used on input line 79.
+(pdftex.def)             Requested size: 483.69687pt x 154.78374pt.
+[2]
 
-Overfull \hbox (108.53374pt too wide) in paragraph at lines 78--86
- [][] 
- []
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+File: h2o_density_surfaces.png Graphic file (type png)
+<use h2o_density_surfaces.png>
+Package pdftex.def Info: h2o_density_surfaces.png  used on input line 87.
+(pdftex.def)             Requested size: 483.69687pt x 154.78374pt.
+[3 <./pes_surfaces.png> <./h2o_density_surfaces.png>]
+File: h2o_density_surfaces.png Graphic file (type png)
+<use h2o_density_surfaces.png>
+Package pdftex.def Info: h2o_density_surfaces.png  used on input line 95.
+(pdftex.def)             Requested size: 483.69687pt x 154.78374pt.
 
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
-[2]
 
-LaTeX Warning: Text page 3 contains only floats.
+Overfull \hbox (108.53374pt too wide) in paragraph at lines 102--110
+ [][] 
+ []
 
-[3 <./pes_surfaces.png> <./h2o_density_surfaces.png>]
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 114--114
+[4]
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 138--138
 []\T1/cmtt/m/n/10.95 SRCS = main.cpp integrals.cpp geminals.cpp geminals_extra.
 cpp h2o_solver.cpp gradients.cpp[] 
  []
 
-[4]
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 159--159
+[5]
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 183--183
 []                    \T1/cmtt/m/n/10.95 double b, const Eigen::Vector3d& B, co
 nst std::array<int, 3>& lb);[] 
  []
 
 
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 159--159
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 183--183
 []                    \T1/cmtt/m/n/10.95 double b, const Eigen::Vector3d& B, co
 nst std::array<int, 3>& lb);[] 
  []
 
-
-Overfull \hbox (8.5814pt too wide) in paragraph at lines 323--323
+[6]
+Overfull \hbox (8.5814pt too wide) in paragraph at lines 347--347
 []            \T1/cmtt/m/n/10.95 double ovlp = std::pow(PI / gamma, 1.5) * deno
 m / std::pow(2.0 * gamma, L);[] 
  []
 
-[5]
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 323--323
+
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 347--347
 []\T1/cmtt/m/n/10.95 static double R_hermite(int t, int u, int v, int n, double
  p, const Eigen::Vector3d& PC) {[] 
  []
 
-
-Overfull \hbox (8.5814pt too wide) in paragraph at lines 323--323
-[]                    \T1/cmtt/m/n/10.95 double b, const Eigen::Vector3d& B, co
-nst std::array<int, 3>& lb) {[] 
- []
-
-[6]
-Overfull \hbox (8.5814pt too wide) in paragraph at lines 323--323
+[7]
+Overfull \hbox (8.5814pt too wide) in paragraph at lines 347--347
 []                    \T1/cmtt/m/n/10.95 double b, const Eigen::Vector3d& B, co
 nst std::array<int, 3>& lb) {[] 
  []
 
 
-Overfull \hbox (36.87326pt too wide) in paragraph at lines 323--323
+Overfull \hbox (8.5814pt too wide) in paragraph at lines 347--347
+[]                    \T1/cmtt/m/n/10.95 double b, const Eigen::Vector3d& B, co
+nst std::array<int, 3>& lb) {[] 
+ []
+
+
+Overfull \hbox (36.87326pt too wide) in paragraph at lines 347--347
 []    \T1/cmtt/m/n/10.95 double term0 = b * (2 * (lb[0] + lb[1] + lb[2]) + 3) *
  prim_overlap(a, A, la, b, B, lb);[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 323--323
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 347--347
 []            \T1/cmtt/m/n/10.95 term2 += -0.5 * lb[dir] * (lb[dir] - 1) * prim
 _overlap(a, A, la, b, B, lb_m);[] 
  []
 
 
-Overfull \hbox (93.45697pt too wide) in paragraph at lines 323--323
+Overfull \hbox (93.45697pt too wide) in paragraph at lines 347--347
 []                \T1/cmtt/m/n/10.95 val += Ex * Ey * E_coeff(la[2], lb[2], v, 
 Q.z(), a, b) * R_hermite(t, u, v, 0, p, PC);[] 
  []
 
-[7]
-Overfull \hbox (42.53163pt too wide) in paragraph at lines 323--323
+[8]
+Overfull \hbox (42.53163pt too wide) in paragraph at lines 347--347
 []                            \T1/cmtt/m/n/10.95 double E2 = Ex2 * Ey2 * E_coef
 f(lc[2], ld[2], phi, CD.z(), c, d);[] 
  []
 
 
-Overfull \hbox (87.7986pt too wide) in paragraph at lines 323--323
+Overfull \hbox (87.7986pt too wide) in paragraph at lines 347--347
 []                            \T1/cmtt/m/n/10.95 val += E1 * E2 * sgn * R_hermi
 te(t + tau, u + nu, v + phi, 0, alpha, PQ);[] 
  []
 
-[8]
-Overfull \hbox (36.87326pt too wide) in paragraph at lines 404--404
+[9]
+Overfull \hbox (36.87326pt too wide) in paragraph at lines 428--428
 []\T1/cmtt/m/n/10.95 GeminalTensors build_geminal_tensors(const std::vector<Bas
 isFunction>& basis, double gamma);[] 
  []
 
-
-Overfull \hbox (104.77371pt too wide) in paragraph at lines 569--569
+[10]
+Overfull \hbox (104.77371pt too wide) in paragraph at lines 593--593
 []\T1/cmtt/m/n/10.95 static double hermite_geminal_1d(int t, int u, double p, d
 ouble q, double gamma, double Px, double Qx) {[] 
  []
 
-[9]
-Overfull \hbox (31.21489pt too wide) in paragraph at lines 569--569
+[11]
+Overfull \hbox (31.21489pt too wide) in paragraph at lines 593--593
 []                \T1/cmtt/m/n/10.95 sum_dir += E1 * E2 * hermite_geminal_1d(t,
  u, p, q, gamma, P[dir], Q[dir]);[] 
  []
 
-[10]
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 569--569
+
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 593--593
 []        \T1/cmtt/m/n/10.95 double I_00 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc,    d, D, ld,    gamma);[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 569--569
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 593--593
 []        \T1/cmtt/m/n/10.95 double I_20 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc_p2, d, D, ld,    gamma);[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 569--569
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 593--593
 []        \T1/cmtt/m/n/10.95 double I_02 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc,    d, D, ld_p2, gamma);[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 569--569
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 593--593
 []        \T1/cmtt/m/n/10.95 double I_11 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc_p1, d, D, ld_p1, gamma);[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 569--569
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 593--593
 []        \T1/cmtt/m/n/10.95 double I_10 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc_p1, d, D, ld,    gamma);[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 569--569
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 593--593
 []        \T1/cmtt/m/n/10.95 double I_01 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc,    d, D, ld_p1, gamma);[] 
  []
 
-
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 569--569
+[12]
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 593--593
 []          \T1/cmtt/m/n/10.95 + R * prim_geminal_overlap(a, A, la, b, B, lb, c
 , C, lc_p1, d, D, ld, gamma)[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 569--569
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 593--593
 []                \T1/cmtt/m/n/10.95 prim_geminal_overlap(a, A, la, b, B, lb, c
 , C, lc,    d, D, ld,    gamma)[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 569--569
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 593--593
 []              \T1/cmtt/m/n/10.95 - prim_geminal_overlap(a, A, la, b, B, lb, c
 , C, lc_m1, d, D, ld_p1, gamma)[] 
  []
 
-[11]
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 569--569
+
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 593--593
 []              \T1/cmtt/m/n/10.95 + R * prim_geminal_overlap(a, A, la, b, B, l
 b, c, C, lc_m1, d, D, ld, gamma)[] 
  []
 
 
-Overfull \hbox (42.53163pt too wide) in paragraph at lines 569--569
+Overfull \hbox (42.53163pt too wide) in paragraph at lines 593--593
 []\T1/cmtt/m/n/10.95 GeminalTensors build_geminal_tensors(const std::vector<Bas
 isFunction>& basis, double gamma) {[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 569--569
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 593--593
 []    \T1/cmtt/m/n/10.95 auto idx4 = [N](int i, int j, int k, int l) { return (
 (i * N + j) * N + k) * N + l; };[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 569--569
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 593--593
 []                                    \T1/cmtt/m/n/10.95 double w = pi.coeff * 
 pj.coeff * pk.coeff * pl.coeff;[] 
  []
 
 
-Overfull \hbox (144.38231pt too wide) in paragraph at lines 569--569
+Overfull \hbox (144.38231pt too wide) in paragraph at lines 593--593
 []                                    \T1/cmtt/m/n/10.95 s_val  += w * prim_gem
 inal_overlap(pi.alpha, basis[i].center, basis[i].ang,[] 
  []
 
 
-Overfull \hbox (144.38231pt too wide) in paragraph at lines 569--569
+Overfull \hbox (144.38231pt too wide) in paragraph at lines 593--593
 []                                                                       \T1/cm
 tt/m/n/10.95 pj.alpha, basis[j].center, basis[j].ang,[] 
  []
 
 
-Overfull \hbox (144.38231pt too wide) in paragraph at lines 569--569
+Overfull \hbox (144.38231pt too wide) in paragraph at lines 593--593
 []                                                                       \T1/cm
 tt/m/n/10.95 pk.alpha, basis[k].center, basis[k].ang,[] 
  []
 
 
-Overfull \hbox (189.64928pt too wide) in paragraph at lines 569--569
+Overfull \hbox (189.64928pt too wide) in paragraph at lines 593--593
 []                                                                       \T1/cm
 tt/m/n/10.95 pl.alpha, basis[l].center, basis[l].ang, gamma);[] 
  []
 
 
-Overfull \hbox (116.09045pt too wide) in paragraph at lines 569--569
+Overfull \hbox (116.09045pt too wide) in paragraph at lines 593--593
 []                                    \T1/cmtt/m/n/10.95 r2_val += w * prim_gem
 inal_r2(pi.alpha, basis[i].center, basis[i].ang,[] 
  []
 
 
-Overfull \hbox (121.74883pt too wide) in paragraph at lines 569--569
+Overfull \hbox (121.74883pt too wide) in paragraph at lines 593--593
 []                                                                   \T1/cmtt/m
 /n/10.95 pj.alpha, basis[j].center, basis[j].ang,[] 
  []
 
 
-Overfull \hbox (121.74883pt too wide) in paragraph at lines 569--569
+Overfull \hbox (121.74883pt too wide) in paragraph at lines 593--593
 []                                                                   \T1/cmtt/m
 /n/10.95 pk.alpha, basis[k].center, basis[k].ang,[] 
  []
 
 
-Overfull \hbox (167.0158pt too wide) in paragraph at lines 569--569
+Overfull \hbox (167.0158pt too wide) in paragraph at lines 593--593
 []                                                                   \T1/cmtt/m
 /n/10.95 pl.alpha, basis[l].center, basis[l].ang, gamma);[] 
  []
 
 
-Overfull \hbox (133.06557pt too wide) in paragraph at lines 569--569
+Overfull \hbox (133.06557pt too wide) in paragraph at lines 593--593
 []                                    \T1/cmtt/m/n/10.95 d1_val += w * prim_gem
 inal_drift(pi.alpha, basis[i].center, basis[i].ang,[] 
  []
 
 
-Overfull \hbox (133.06557pt too wide) in paragraph at lines 569--569
+Overfull \hbox (133.06557pt too wide) in paragraph at lines 593--593
 []                                                                     \T1/cmtt
 /m/n/10.95 pj.alpha, basis[j].center, basis[j].ang,[] 
  []
 
-
-Overfull \hbox (133.06557pt too wide) in paragraph at lines 569--569
+[13]
+Overfull \hbox (133.06557pt too wide) in paragraph at lines 593--593
 []                                                                     \T1/cmtt
 /m/n/10.95 pk.alpha, basis[k].center, basis[k].ang,[] 
  []
 
 
-Overfull \hbox (178.33253pt too wide) in paragraph at lines 569--569
+Overfull \hbox (178.33253pt too wide) in paragraph at lines 593--593
 []                                                                     \T1/cmtt
 /m/n/10.95 pl.alpha, basis[l].center, basis[l].ang, gamma);[] 
  []
 
-[12]
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 800--800
+
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 824--824
 []\T1/cmtt/m/n/10.95 // Integrating out electron 2 analytically leaves a single
  1-electron Gaussian on center Q[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 800--800
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 824--824
 []    \T1/cmtt/m/n/10.95 // Electron 2 Hermite expansion: only u=v=w=0 contribu
 tes when integrated over all r2 for s-orbitals,[] 
  []
 
 
-Overfull \hbox (104.77371pt too wide) in paragraph at lines 800--800
+Overfull \hbox (104.77371pt too wide) in paragraph at lines 824--824
 []                \T1/cmtt/m/n/10.95 // Derivative operator (-d/dQx)^u (-d/dQy)
 ^v (-d/dQz)^w acting on exp(-q_eff |r1 - Q|^2)[] 
  []
 
 
-Overfull \hbox (53.84837pt too wide) in paragraph at lines 800--800
+Overfull \hbox (53.84837pt too wide) in paragraph at lines 824--824
 []                \T1/cmtt/m/n/10.95 // equals Hermite polynomial H_{u,v,w}(q_e
 ff, r1 - Q) * exp(-q_eff |r1 - Q|^2),[] 
  []
 
 
-Overfull \hbox (167.0158pt too wide) in paragraph at lines 800--800
+Overfull \hbox (167.0158pt too wide) in paragraph at lines 824--824
 []                \T1/cmtt/m/n/10.95 // which is identical to a primitive Gauss
 ian at Q with exponent q_eff and angular momentum {u,v,w}[] 
  []
 
-
-Overfull \hbox (82.14023pt too wide) in paragraph at lines 800--800
+[14]
+Overfull \hbox (82.14023pt too wide) in paragraph at lines 824--824
 []                    \T1/cmtt/m/n/10.95 // Product of |c> and |q_eff, Q, ang_q
 > gives a combined Gaussian on electron 1:[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 800--800
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 824--824
 []                    \T1/cmtt/m/n/10.95 double k_cq = std::exp(-(c * q_eff / c
 _tot) * (C - Q).squaredNorm());[] 
  []
 
 
-Overfull \hbox (99.11534pt too wide) in paragraph at lines 800--800
+Overfull \hbox (99.11534pt too wide) in paragraph at lines 824--824
 []                        \T1/cmtt/m/n/10.95 double fx = ((icx == lc[0]) ? 1.0 
 : dC.x()) * std::pow(dQ.x(), ang_q[0] - iqx);[] 
  []
 
-[13]
-Overfull \hbox (121.74883pt too wide) in paragraph at lines 800--800
+
+Overfull \hbox (121.74883pt too wide) in paragraph at lines 824--824
 []                            \T1/cmtt/m/n/10.95 double fy = ((icy == lc[1]) ? 
 1.0 : dC.y()) * std::pow(dQ.y(), ang_q[1] - iqy);[] 
  []
 
 
-Overfull \hbox (144.38231pt too wide) in paragraph at lines 800--800
+Overfull \hbox (144.38231pt too wide) in paragraph at lines 824--824
 []                                \T1/cmtt/m/n/10.95 double fz = ((icz == lc[2]
 ) ? 1.0 : dC.z()) * std::pow(dQ.z(), ang_q[2] - iqz);[] 
  []
 
 
-Overfull \hbox (48.19pt too wide) in paragraph at lines 800--800
+Overfull \hbox (48.19pt too wide) in paragraph at lines 824--824
 []                                \T1/cmtt/m/n/10.95 std::array<int, 3> l_comb 
 = {icx + iqx, icy + iqy, icz + iqz};[] 
  []
 
 
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 800--800
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 824--824
 []                                \T1/cmtt/m/n/10.95 // -prim_nuclear returns <
  a | +1/|r1 - C_nuc| | c_tot >[] 
  []
 
 
-Overfull \hbox (133.06557pt too wide) in paragraph at lines 800--800
+Overfull \hbox (133.06557pt too wide) in paragraph at lines 824--824
 []                                \T1/cmtt/m/n/10.95 sub += fx * fy * fz * (-pr
 im_nuclear(a, A, la, c_tot, C_tot, l_comb, C_nuc));[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 800--800
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 824--824
 []                \T1/cmtt/m/n/10.95 // Map Hermite indices (u,v,w) (each <= 2 
 for s,p basis) to Cartesian powers of (r1 - Q):[] 
  []
 
 
-Overfull \hbox (150.04068pt too wide) in paragraph at lines 800--800
+Overfull \hbox (150.04068pt too wide) in paragraph at lines 824--824
 []                \T1/cmtt/m/n/10.95 std::vector<std::pair<int, double>> tx = (
 u == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}[] 
  []
 
 
-Overfull \hbox (93.45697pt too wide) in paragraph at lines 800--800
+Overfull \hbox (93.45697pt too wide) in paragraph at lines 824--824
 []                    \T1/cmtt/m/n/10.95 : std::vector<std::pair<int,double>>{{
 2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};[] 
  []
 
 
-Overfull \hbox (150.04068pt too wide) in paragraph at lines 800--800
+Overfull \hbox (150.04068pt too wide) in paragraph at lines 824--824
 []                \T1/cmtt/m/n/10.95 std::vector<std::pair<int, double>> ty = (
 v == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}[] 
  []
 
 
-Overfull \hbox (93.45697pt too wide) in paragraph at lines 800--800
+Overfull \hbox (93.45697pt too wide) in paragraph at lines 824--824
 []                    \T1/cmtt/m/n/10.95 : std::vector<std::pair<int,double>>{{
 2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};[] 
  []
 
 
-Overfull \hbox (150.04068pt too wide) in paragraph at lines 800--800
+Overfull \hbox (150.04068pt too wide) in paragraph at lines 824--824
 []                \T1/cmtt/m/n/10.95 std::vector<std::pair<int, double>> tz = (
 w == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}[] 
  []
 
 
-Overfull \hbox (93.45697pt too wide) in paragraph at lines 800--800
+Overfull \hbox (93.45697pt too wide) in paragraph at lines 824--824
 []                    \T1/cmtt/m/n/10.95 : std::vector<std::pair<int,double>>{{
 2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};[] 
  []
 
-
-Overfull \hbox (172.67416pt too wide) in paragraph at lines 800--800
+[15]
+Overfull \hbox (172.67416pt too wide) in paragraph at lines 824--824
 []        \T1/cmtt/m/n/10.95 double t1 = -2.0 * c * (2 * l1 + 1) * prim_geminal
 _overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld, gamma)[] 
  []
 
 
-Overfull \hbox (178.33253pt too wide) in paragraph at lines 800--800
+Overfull \hbox (178.33253pt too wide) in paragraph at lines 824--824
 []                  \T1/cmtt/m/n/10.95 +  4.0 * c * c            * prim_geminal
 _overlap(a, A, la, b, B, lb, c, C, lc_p2, d, D, ld, gamma);[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 800--800
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 824--824
 []            \T1/cmtt/m/n/10.95 t1 += l1 * (l1 - 1) * prim_geminal_overlap(a, 
 A, la, b, B, lb, c, C, lc_m2, d, D, ld, gamma);[] 
  []
 
-[14]
-Overfull \hbox (172.67416pt too wide) in paragraph at lines 800--800
+
+Overfull \hbox (172.67416pt too wide) in paragraph at lines 824--824
 []        \T1/cmtt/m/n/10.95 double t2 = -2.0 * d * (2 * l2 + 1) * prim_geminal
 _overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld,    gamma)[] 
  []
 
 
-Overfull \hbox (178.33253pt too wide) in paragraph at lines 800--800
+Overfull \hbox (178.33253pt too wide) in paragraph at lines 824--824
 []                  \T1/cmtt/m/n/10.95 +  4.0 * d * d            * prim_geminal
 _overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld_p2, gamma);[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 800--800
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 824--824
 []            \T1/cmtt/m/n/10.95 t2 += l2 * (l2 - 1) * prim_geminal_overlap(a, 
 A, la, b, B, lb, c, C, lc, d, D, ld_m2, gamma);[] 
  []
 
 
-Overfull \hbox (53.84837pt too wide) in paragraph at lines 800--800
+Overfull \hbox (53.84837pt too wide) in paragraph at lines 824--824
 []        \T1/cmtt/m/n/10.95 V1 -= at.Z * exact_geminal_nuc1(a, A, la, b, B, lb
 , c, C, lc, d, D, ld, gamma, at.pos);[] 
  []
 
 
-Overfull \hbox (53.84837pt too wide) in paragraph at lines 800--800
+Overfull \hbox (53.84837pt too wide) in paragraph at lines 824--824
 []        \T1/cmtt/m/n/10.95 V2 -= at.Z * exact_geminal_nuc1(b, B, lb, a, A, la
 , d, D, ld, c, C, lc, gamma, at.pos);[] 
  []
 
 
-Overfull \hbox (167.0158pt too wide) in paragraph at lines 800--800
+Overfull \hbox (167.0158pt too wide) in paragraph at lines 824--824
 []    \T1/cmtt/m/n/10.95 // Substituted with t = u / sqrt(gamma + u^2) on [0, 1
 ] -> 12-point Gauss-Legendre quadrature (exact to 1e-15!)[] 
  []
 
 
-Overfull \hbox (48.19pt too wide) in paragraph at lines 800--800
+Overfull \hbox (48.19pt too wide) in paragraph at lines 824--824
 []    \T1/cmtt/m/n/10.95 static const double gl_x[6] = {0.1252334085114689, 0.3
 678314989981802, 0.5873179542866175,[] 
  []
 
 
-Overfull \hbox (53.84837pt too wide) in paragraph at lines 800--800
+Overfull \hbox (53.84837pt too wide) in paragraph at lines 824--824
 []                                   \T1/cmtt/m/n/10.95 0.7699026741943047, 0.9
 041172563704749, 0.9815606342467192};[] 
  []
 
 
-Overfull \hbox (48.19pt too wide) in paragraph at lines 800--800
+Overfull \hbox (48.19pt too wide) in paragraph at lines 824--824
 []    \T1/cmtt/m/n/10.95 static const double gl_w[6] = {0.2491470458134028, 0.2
 334925365383548, 0.2031674267230659,[] 
  []
 
 
-Overfull \hbox (53.84837pt too wide) in paragraph at lines 800--800
+Overfull \hbox (53.84837pt too wide) in paragraph at lines 824--824
 []                                   \T1/cmtt/m/n/10.95 0.1600783285433462, 0.1
 069393259953184, 0.0471753363865118};[] 
  []
 
 
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 800--800
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 824--824
 []    \T1/cmtt/m/n/10.95 // Standard ERI (gamma = 0) uses prim_eri; for gamma >
  0 we use Rys/Laplace on t in:[] 
  []
 
-
-Overfull \hbox (76.48186pt too wide) in paragraph at lines 800--800
+[16]
+Overfull \hbox (76.48186pt too wide) in paragraph at lines 824--824
 []            \T1/cmtt/m/n/10.95 sum += w * du_dt * prim_geminal_overlap(a, A, 
 la, b, B, lb, c, C, lc, d, D, ld, g_eff);[] 
  []
 
-[15]
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 800--800
+
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 824--824
 []    \T1/cmtt/m/n/10.95 auto idx4 = [N](int i, int j, int k, int l) { return (
 (i * N + j) * N + k) * N + l; };[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 800--800
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 824--824
 []                                    \T1/cmtt/m/n/10.95 double w = pi.coeff * 
 pj.coeff * pk.coeff * pl.coeff;[] 
  []
 
 
-Overfull \hbox (370.71715pt too wide) in paragraph at lines 800--800
+Overfull \hbox (370.71715pt too wide) in paragraph at lines 824--824
 []                                    \T1/cmtt/m/n/10.95 s_v   += w * prim_gemi
 nal_overlap(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center,
  basis[j].ang,[] 
  []
 
 
-Overfull \hbox (415.98412pt too wide) in paragraph at lines 800--800
+Overfull \hbox (415.98412pt too wide) in paragraph at lines 824--824
 []                                                                      \T1/cmt
 t/m/n/10.95 pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center,
  basis[l].ang, gamma);[] 
  []
 
 
-Overfull \hbox (342.4253pt too wide) in paragraph at lines 800--800
+Overfull \hbox (342.4253pt too wide) in paragraph at lines 824--824
 []                                    \T1/cmtt/m/n/10.95 r2_v  += w * prim_gemi
 nal_r2(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basi
 s[j].ang,[] 
  []
 
 
-Overfull \hbox (387.69226pt too wide) in paragraph at lines 800--800
+Overfull \hbox (387.69226pt too wide) in paragraph at lines 824--824
 []                                                                 \T1/cmtt/m/n
 /10.95 pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basi
 s[l].ang, gamma);[] 
  []
 
 
-Overfull \hbox (359.4004pt too wide) in paragraph at lines 800--800
+Overfull \hbox (359.4004pt too wide) in paragraph at lines 824--824
 []                                    \T1/cmtt/m/n/10.95 h0_v  += w * prim_gemi
 nal_hcore(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, b
 asis[j].ang,[] 
  []
 
 
-Overfull \hbox (444.27597pt too wide) in paragraph at lines 800--800
+Overfull \hbox (444.27597pt too wide) in paragraph at lines 824--824
 []                                                                    \T1/cmtt/
 m/n/10.95 pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, b
 asis[l].ang, gamma, atoms);[] 
  []
 
 
-Overfull \hbox (348.08366pt too wide) in paragraph at lines 800--800
+Overfull \hbox (348.08366pt too wide) in paragraph at lines 824--824
 []                                    \T1/cmtt/m/n/10.95 eri_v += w * prim_gemi
 nal_eri(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, bas
 is[j].ang,[] 
  []
 
 
-Overfull \hbox (393.35063pt too wide) in paragraph at lines 800--800
+Overfull \hbox (393.35063pt too wide) in paragraph at lines 824--824
 []                                                                  \T1/cmtt/m/
 n/10.95 pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, bas
 is[l].ang, gamma);[] 
  []
 
-[16]
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 800--800
+[17]
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 824--824
 []        \T1/cmtt/m/n/10.95 double I_10 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc_p1, d, D, ld,    gamma);[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 800--800
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 824--824
 []        \T1/cmtt/m/n/10.95 double I_01 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc,    d, D, ld_p1, gamma);[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 800--800
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 824--824
 []        \T1/cmtt/m/n/10.95 double I_00 = prim_geminal_overlap(a, A, la, b, B,
  lb, c, C, lc,    d, D, ld,    gamma);[] 
  []
 
 
-Overfull \hbox (70.82349pt too wide) in paragraph at lines 995--995
+Overfull \hbox (70.82349pt too wide) in paragraph at lines 1019--1019
 []            \T1/cmtt/m/n/10.95 BasisFunction s_in{at.pos, {0,0,0}, {{5.447178
 0, 0.1562850}, {0.8245470, 0.9046910}}};[] 
  []
 
 
-Overfull \hbox (195.30765pt too wide) in paragraph at lines 995--995
+Overfull \hbox (195.30765pt too wide) in paragraph at lines 1019--1019
 []            \T1/cmtt/m/n/10.95 BasisFunction s1{at.pos, {0,0,0}, {{322.03700,
  0.0592394}, {48.430800, 0.3515000}, {10.420600, 0.7076580}}};[] 
  []
 
 
-Overfull \hbox (82.14023pt too wide) in paragraph at lines 995--995
+Overfull \hbox (82.14023pt too wide) in paragraph at lines 1019--1019
 []            \T1/cmtt/m/n/10.95 BasisFunction s2_in{at.pos, {0,0,0}, {{7.40294
 00, -0.4044530}, {1.5762000, 1.2215600}}};[] 
  []
 
-
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 995--995
+[18]
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 1019--1019
 []            \T1/cmtt/m/n/10.95 for (auto ang : std::vector<std::array<int,3>>
 {{1,0,0}, {0,1,0}, {0,0,1}}) {[] 
  []
 
 
-Overfull \hbox (70.82349pt too wide) in paragraph at lines 995--995
+Overfull \hbox (70.82349pt too wide) in paragraph at lines 1019--1019
 []                \T1/cmtt/m/n/10.95 BasisFunction p_in{at.pos, ang, {{7.402940
 0, 0.2445860}, {1.5762000, 0.8539550}}};[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 995--995
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1019--1019
 []    \T1/cmtt/m/n/10.95 const Eigen::MatrixXd& H_core, const Eigen::MatrixXd& 
 X, const Eigen::MatrixXd& S_inv,[] 
  []
 
-[17]
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 995--995
+
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1019--1019
 []    \T1/cmtt/m/n/10.95 auto idx4 = [N](int i, int j, int k, int l) { return (
 (i * N + j) * N + k) * N + l; };[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 995--995
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 1019--1019
 []                        \T1/cmtt/m/n/10.95 double lap = 4.0 * gk * gk * gtens
 [k].R2_gem[id] - 6.0 * gk * gtens[k].S_gem[id];[] 
  []
 
 
-Overfull \hbox (76.48186pt too wide) in paragraph at lines 995--995
+Overfull \hbox (76.48186pt too wide) in paragraph at lines 1019--1019
 []                        \T1/cmtt/m/n/10.95 double d12 = gtens[k].D1_gem[id] +
  gtens[k].D1_gem[idx4(nu, mu, sig, lam)];[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 995--995
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1019--1019
 []                            \T1/cmtt/m/n/10.95 val -= 4.0 * c[k] * c[l] * gk 
 * gammas[l] * pair_R2[k][l][id];[] 
  []
 
 
-Overfull \hbox (280.18321pt too wide) in paragraph at lines 995--995
+Overfull \hbox (280.18321pt too wide) in paragraph at lines 1019--1019
 []        \T1/cmtt/m/n/10.95 std::array<Eigen::MatrixXd, 3> J_vec = {Eigen::Mat
 rixXd::Zero(N, N), Eigen::MatrixXd::Zero(N, N), Eigen::MatrixXd::Zero(N, N)};[]
  
  []
 
-
-Overfull \hbox (206.62439pt too wide) in paragraph at lines 995--995
+[19]
+Overfull \hbox (206.62439pt too wide) in paragraph at lines 1019--1019
 []                        \T1/cmtt/m/n/10.95 G_tc(mu, lam) += p_ns * (g_tilde[i
 dx4(mu, nu, lam, sig)] - 0.5 * g_tilde[idx4(mu, nu, sig, lam)]);[] 
  []
 
 
-Overfull \hbox (127.4072pt too wide) in paragraph at lines 995--995
+Overfull \hbox (127.4072pt too wide) in paragraph at lines 1019--1019
 []                                \T1/cmtt/m/n/10.95 J_vec[d](mu, lam) += p_ns 
 * c[k] * gradf_tens[k][d][idx4(mu, nu, lam, sig)];[] 
  []
 
 
-Overfull \hbox (178.33253pt too wide) in paragraph at lines 995--995
+Overfull \hbox (178.33253pt too wide) in paragraph at lines 1019--1019
 []        \T1/cmtt/m/n/10.95 double E_elec = 0.5 * (P_biorth.transpose().array(
 ) * (H_core + F_tilde - (1.0 / 3.0) * F_3e).array()).sum();[] 
  []
 
-[18]
-Overfull \hbox (36.87326pt too wide) in paragraph at lines 995--995
+
+Overfull \hbox (36.87326pt too wide) in paragraph at lines 1019--1019
 []        \T1/cmtt/m/n/10.95 for (int i = 0; i != N; ++i) CR_p.col(i) = es_R.ei
 genvectors().col(ord_R[i]).real();[] 
  []
 
 
-Overfull \hbox (36.87326pt too wide) in paragraph at lines 995--995
+Overfull \hbox (36.87326pt too wide) in paragraph at lines 1019--1019
 []        \T1/cmtt/m/n/10.95 for (int i = 0; i != N; ++i) CL_p.col(i) = es_L.ei
 genvectors().col(ord_L[i]).real();[] 
  []
 
 
-Overfull \hbox (70.82349pt too wide) in paragraph at lines 995--995
+Overfull \hbox (70.82349pt too wide) in paragraph at lines 1019--1019
 []        \T1/cmtt/m/n/10.95 Eigen::MatrixXd P_new = 2.0 * CR_all.leftCols(n_oc
 c) * CL_all.leftCols(n_occ).transpose();[] 
  []
 
-
-Overfull \hbox (144.38231pt too wide) in paragraph at lines 995--995
+[20]
+Overfull \hbox (144.38231pt too wide) in paragraph at lines 1019--1019
 []                                    \T1/cmtt/m/n/10.95 double w = CL_all(mu, 
 a) * CL_all(nu, b) * CR_all(lam, i) * CR_all(sig, j);[] 
  []
 
 
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 995--995
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 1019--1019
 []                                        \T1/cmtt/m/n/10.95 mat_el += w * g_ti
 lde[idx4(mu, nu, lam, sig)];[] 
  []
 
-[19]
-Overfull \hbox (76.48186pt too wide) in paragraph at lines 995--995
+[21]
+Overfull \hbox (76.48186pt too wide) in paragraph at lines 1019--1019
 []            \T1/cmtt/m/n/10.95 out << y << "," << z << "," << rho_r << "," <<
  rho_t << "," << (rho_t - rho_r) << "\n";[] 
  []
 
-[20]
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 1180--1180
+
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 1204--1204
 []\T1/cmtt/m/n/10.95 // Hellmann-Feynman derivative of <a | -1/|r - C| | b> wit
 h respect to nuclear coordinate C[dir][] 
  []
 
-
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 1180--1180
+[22]
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 1204--1204
 []    \T1/cmtt/m/n/10.95 double dA = deriv_center_A([&](double aa, const Eigen:
 :Vector3d& AA, const std::array<int, 3>& laa) {[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 1204--1204
 []    \T1/cmtt/m/n/10.95 double dB = deriv_center_A([&](double bb, const Eigen:
 :Vector3d& BB, const std::array<int, 3>& lbb) {[] 
  []
 
-[21]
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 1180--1180
+[23]
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1204--1204
 []                            \T1/cmtt/m/n/10.95 // Pulay derivative if basis f
 unction mu is centered on atom A[] 
  []
 
 
-Overfull \hbox (263.2081pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (263.2081pt too wide) in paragraph at lines 1204--1204
 []                                \T1/cmtt/m/n/10.95 double dS = deriv_center_A
 ([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {[] 
  []
 
 
-Overfull \hbox (150.04068pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (150.04068pt too wide) in paragraph at lines 1204--1204
 []                                    \T1/cmtt/m/n/10.95 return prim_overlap(a,
  pos, ang, pn.alpha, basis[nu].center, basis[nu].ang);[] 
  []
 
 
-Overfull \hbox (263.2081pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (263.2081pt too wide) in paragraph at lines 1204--1204
 []                                \T1/cmtt/m/n/10.95 double dT = deriv_center_A
 ([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {[] 
  []
 
 
-Overfull \hbox (150.04068pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (150.04068pt too wide) in paragraph at lines 1204--1204
 []                                    \T1/cmtt/m/n/10.95 return prim_kinetic(a,
  pos, ang, pn.alpha, basis[nu].center, basis[nu].ang);[] 
  []
 
 
-Overfull \hbox (291.49995pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (291.49995pt too wide) in paragraph at lines 1204--1204
 []                                    \T1/cmtt/m/n/10.95 dV += at.Z * deriv_cen
 ter_A([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {
 [] 
  []
 
 
-Overfull \hbox (217.94113pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (217.94113pt too wide) in paragraph at lines 1204--1204
 []                                        \T1/cmtt/m/n/10.95 return prim_nuclea
 r(a, pos, ang, pn.alpha, basis[nu].center, basis[nu].ang, at.pos);[] 
  []
 
 
-Overfull \hbox (8.5814pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (8.5814pt too wide) in paragraph at lines 1204--1204
 []                                    \T1/cmtt/m/n/10.95 }, pm.alpha, basis[mu]
 .center, basis[mu].ang, dir);[] 
  []
 
-[22]
-Overfull \hbox (127.4072pt too wide) in paragraph at lines 1180--1180
+
+Overfull \hbox (127.4072pt too wide) in paragraph at lines 1204--1204
 []                                \T1/cmtt/m/n/10.95 // Factor of 2 accounts fo
 r symmetric (mu, nu) + (nu, mu) Pulay contribution[] 
  []
 
 
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 1204--1204
 []                            \T1/cmtt/m/n/10.95 double dV_hf = atoms[A].Z * pr
 im_nuclear_hellmann_feynman([] 
  []
 
 
-Overfull \hbox (48.19pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (48.19pt too wide) in paragraph at lines 1204--1204
 []                                \T1/cmtt/m/n/10.95 pn.alpha, basis[nu].center
 , basis[nu].ang, atoms[A].pos, dir);[] 
  []
 
 
-Overfull \hbox (70.82349pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (70.82349pt too wide) in paragraph at lines 1204--1204
 []                                            \T1/cmtt/m/n/10.95 double cc = pm
 .coeff * pn.coeff * pl.coeff * ps.coeff;[] 
  []
 
-
-Overfull \hbox (348.08366pt too wide) in paragraph at lines 1180--1180
+[24]
+Overfull \hbox (348.08366pt too wide) in paragraph at lines 1204--1204
 []                                            \T1/cmtt/m/n/10.95 double d_eri =
  deriv_center_A([&](double a, const Eigen::Vector3d& pos, const std::array<int,
 3>& ang) {[] 
  []
 
 
-Overfull \hbox (189.64928pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (189.64928pt too wide) in paragraph at lines 1204--1204
 []                                                \T1/cmtt/m/n/10.95 return pri
 m_eri(a, pos, ang, pn.alpha, basis[nu].center, basis[nu].ang,[] 
  []
 
 
-Overfull \hbox (387.69226pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (387.69226pt too wide) in paragraph at lines 1204--1204
 []                                                                \T1/cmtt/m/n/
 10.95 pl.alpha, basis[lam].center, basis[lam].ang, ps.alpha, basis[sig].center,
  basis[sig].ang);[] 
  []
 
 
-Overfull \hbox (53.84837pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (53.84837pt too wide) in paragraph at lines 1204--1204
 []                                            \T1/cmtt/m/n/10.95 }, pm.alpha, b
 asis[mu].center, basis[mu].ang, dir);[] 
  []
 
 
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 1204--1204
 []                                            \T1/cmtt/m/n/10.95 // Geminal cor
 relation gradient contribution[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 1204--1204
 []                                            \T1/cmtt/m/n/10.95 for (size_t k 
 = 0; k != gammas.size(); ++k) {[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 1204--1204
 []                                                \T1/cmtt/m/n/10.95 if (std::a
 bs(c_gem[k]) < 1e-12) continue;[] 
  []
 
 
-Overfull \hbox (370.71715pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (370.71715pt too wide) in paragraph at lines 1204--1204
 []                                                \T1/cmtt/m/n/10.95 double d_l
 ap = deriv_center_A([&](double a, const Eigen::Vector3d& pos, const std::array<
 int,3>& ang) {[] 
  []
 
 
-Overfull \hbox (353.74203pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (353.74203pt too wide) in paragraph at lines 1204--1204
 []                                                    \T1/cmtt/m/n/10.95 return
  4.0 * gk * gk * prim_geminal_r2(a, pos, ang, pl.alpha, basis[lam].center, basi
 s[lam].ang,[] 
  []
 
 
-Overfull \hbox (546.12665pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (546.12665pt too wide) in paragraph at lines 1204--1204
 []                                                                             
               \T1/cmtt/m/n/10.95 pn.alpha, basis[nu].center, basis[nu].ang, ps.
 alpha, basis[sig].center, basis[sig].ang, gk)[] 
  []
 
 
-Overfull \hbox (353.74203pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (353.74203pt too wide) in paragraph at lines 1204--1204
 []                                                         \T1/cmtt/m/n/10.95 -
  6.0 * gk * prim_geminal_overlap(a, pos, ang, pl.alpha, basis[lam].center, basi
 s[lam].ang,[] 
  []
 
 
-Overfull \hbox (551.78502pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (551.78502pt too wide) in paragraph at lines 1204--1204
 []                                                                             
               \T1/cmtt/m/n/10.95 pn.alpha, basis[nu].center, basis[nu].ang, ps.
 alpha, basis[sig].center, basis[sig].ang, gk);[] 
  []
 
 
-Overfull \hbox (76.48186pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (76.48186pt too wide) in paragraph at lines 1204--1204
 []                                                \T1/cmtt/m/n/10.95 }, pm.alph
 a, basis[mu].center, basis[mu].ang, dir);[] 
  []
 
-[23]
-Overfull \hbox (155.69905pt too wide) in paragraph at lines 1180--1180
+
+Overfull \hbox (155.69905pt too wide) in paragraph at lines 1204--1204
 []                                            \T1/cmtt/m/n/10.95 // Factor of 4
  accounts for all 4 equivalent index permutations of mu[] 
  []
 
 
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 1180--1180
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 1204--1204
 []                                            \T1/cmtt/m/n/10.95 g2e += 4.0 * c
 c * two_e_w * (d_eri + d_gem);[] 
  []
 
 
-Overfull \hbox (150.04068pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (150.04068pt too wide) in paragraph at lines 1561--1561
 []\T1/cmtt/m/n/10.95 void export_h2o_density_grid(const std::vector<BasisFuncti
 on>&, const Eigen::MatrixXd&, const Eigen::MatrixXd&);[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 const Eigen::MatrixXd& H_core, const Eigen::MatrixXd& 
 X, const Eigen::MatrixXd& S_inv,[] 
  []
 
-
-Overfull \hbox (36.87326pt too wide) in paragraph at lines 1537--1537
+[25]
+Overfull \hbox (36.87326pt too wide) in paragraph at lines 1561--1561
 []\T1/cmtt/m/n/10.95 static double contract_4(const std::vector<double>& T4, in
 t N, const Eigen::VectorXd& phi) {[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 auto idx4 = [N](int i, int j, int k, int l) { return (
 (i * N + j) * N + k) * N + l; };[] 
  []
 
 
-Overfull \hbox (65.16512pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (65.16512pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 std::cout << "=== 1. Helium (5s2p1d) with Cartesian d-
 Orbitals & Phi <-> L Relaxation ===\n";[] 
  []
 
-[24]
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 1537--1537
+
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 1561--1561
 []        \T1/cmtt/m/n/10.95 BasisFunction s{origin, {0,0,0}, {{a, 1.0}}}; s.no
 rmalize(); basis.push_back(s);[] 
  []
 
 
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 BasisFunction p{origin, ang, {{a, 1.0}}}; p.no
 rmalize(); basis.push_back(p);[] 
  []
 
 
-Overfull \hbox (121.74883pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (121.74883pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 for (auto ang : std::vector<std::array<int,3>>{{2,0,0}
 , {0,2,0}, {0,0,2}, {1,1,0}, {1,0,1}, {0,1,1}}) {[] 
  []
 
 
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 1561--1561
 []        \T1/cmtt/m/n/10.95 BasisFunction d{origin, ang, {{2.2, 1.0}}}; d.norm
 alize(); basis.push_back(d);[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 auto idx4 = [N](int i, int j, int k, int l) { return (
 (i * N + j) * N + k) * N + l; };[] 
  []
 
 
-Overfull \hbox (70.82349pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (70.82349pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 S(i,j) = S(j,i) = cc * prim_overlap(a, origin,
  basis[i].ang, b, origin, basis[j].ang);[] 
  []
 
 
-Overfull \hbox (70.82349pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (70.82349pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 T(i,j) = T(j,i) = cc * prim_kinetic(a, origin,
  basis[i].ang, b, origin, basis[j].ang);[] 
  []
 
 
-Overfull \hbox (150.04068pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (150.04068pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 V(i,j) = V(j,i) = cc * 2.0 * prim_nuclear(a, o
 rigin, basis[i].ang, b, origin, basis[j].ang, origin);[] 
  []
 
-
-Overfull \hbox (268.86647pt too wide) in paragraph at lines 1537--1537
+[26]
+Overfull \hbox (268.86647pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 double w = basis[i].prims[0].coeff * b
 asis[j].prims[0].coeff * basis[k].prims[0].coeff * basis[l].prims[0].coeff;[] 
  []
 
 
-Overfull \hbox (302.8167pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (302.8167pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 double val = w * prim_eri(basis[i].pri
 ms[0].alpha, origin, basis[i].ang, basis[j].prims[0].alpha, origin, basis[j].an
 g,[] 
  []
 
 
-Overfull \hbox (308.47507pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (308.47507pt too wide) in paragraph at lines 1561--1561
 []                                              \T1/cmtt/m/n/10.95 basis[k].pri
 ms[0].alpha, origin, basis[k].ang, basis[l].prims[0].alpha, origin, basis[l].an
 g);[] 
  []
 
 
-Overfull \hbox (99.11534pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (99.11534pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 ERI[idx4(i,j,k,l)] = ERI[idx4(j,i,k,l)
 ] = ERI[idx4(i,j,l,k)] = ERI[idx4(j,i,l,k)] =[] 
  []
 
 
-Overfull \hbox (127.4072pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (127.4072pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 ERI[idx4(k,l,i,j)] = ERI[idx4(l,k,i,j)
 ] = ERI[idx4(k,l,j,i)] = ERI[idx4(l,k,j,i)] = val;[] 
  []
 
 
-Overfull \hbox (291.49995pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (291.49995pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 Eigen::MatrixXd X = es_S.eigenvectors() * es_S.eigenva
 lues().array().rsqrt().matrix().asDiagonal() * es_S.eigenvectors().transpose();
 [] 
  []
 
-[25]
-Overfull \hbox (31.21489pt too wide) in paragraph at lines 1537--1537
+
+Overfull \hbox (31.21489pt too wide) in paragraph at lines 1561--1561
 []                        \T1/cmtt/m/n/10.95 G(m,n) += P(l,s) * (ERI[idx4(m,n,l
 ,s)] - 0.5 * ERI[idx4(m,l,n,s)]);[] 
  []
 
 
-Overfull \hbox (280.18321pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (280.18321pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 FullGeminalPairTensors zero_t{N, std::vector<double>(s
 z4, 0.0), std::vector<double>(sz4, 0.0), std::vector<double>(sz4, 0.0), ERI};[]
  
  []
 
 
-Overfull \hbox (127.4072pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (127.4072pt too wide) in paragraph at lines 1561--1561
 []                \T1/cmtt/m/n/10.95 cache[gammas[a] + gammas[b]] = build_full_
 pair_tensors(basis, atoms, gammas[a] + gammas[b]);[] 
  []
 
-
-Overfull \hbox (104.77371pt too wide) in paragraph at lines 1537--1537
+[27]
+Overfull \hbox (104.77371pt too wide) in paragraph at lines 1561--1561
 []                \T1/cmtt/m/n/10.95 H_mat(a,b) = H_mat(b,a) = contract_4(gt.H0
 _gem, N, phi) + contract_4(gt.ERI_gem, N, phi)[] 
  []
 
 
-Overfull \hbox (93.45697pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (93.45697pt too wide) in paragraph at lines 1561--1561
 []                                        \T1/cmtt/m/n/10.95 + 4.0 * gammas[a] 
 * gammas[b] * contract_4(gt.R2_gem, N, phi);[] 
  []
 
 
-Overfull \hbox (178.33253pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (178.33253pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 H_eff[id] += cc * (gt.H0_gem[id] + gt.
 ERI_gem[id] + 4.0 * gammas[a] * gammas[b] * gt.R2_gem[id]);[] 
  []
 
-[26]
-Overfull \hbox (127.4072pt too wide) in paragraph at lines 1537--1537
+
+Overfull \hbox (127.4072pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 std::cout << "He (5s2p1d, N=17) Relaxed Hall-TC Energy
  : " << E_curr << " Ha (Exact: -2.90372438 Ha)\n";[] 
  []
 
 
-Overfull \hbox (59.50674pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (59.50674pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 std::cout << "Correlation Energy Recovered            
  : " << (E_curr - E_rhf) << " Ha\n\n";[] 
  []
 
 
-Overfull \hbox (183.9909pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (183.9909pt too wide) in paragraph at lines 1561--1561
 []\T1/cmtt/m/n/10.95 static std::vector<BasisFunction> build_h2_2s1p_with_map(c
 onst std::vector<Atom>& atoms, std::vector<int>& atom_map) {[] 
  []
 
-
-Overfull \hbox (189.64928pt too wide) in paragraph at lines 1537--1537
+[28]
+Overfull \hbox (189.64928pt too wide) in paragraph at lines 1561--1561
 []\T1/cmtt/m/n/10.95 static std::vector<BasisFunction> build_h2o_321g_with_map(
 const std::vector<Atom>& atoms, std::vector<int>& atom_map) {[] 
  []
 
-[27]
-Overfull \hbox (133.06557pt too wide) in paragraph at lines 1537--1537
+
+Overfull \hbox (133.06557pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 auto basis = is_h2o ? build_h2o_321g_with_map(atoms, a
 tom_map) : build_h2_2s1p_with_map(atoms, atom_map);[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 auto idx4 = [N](int i, int j, int k, int l) { return (
 (i * N + j) * N + k) * N + l; };[] 
  []
 
 
-Overfull \hbox (251.89136pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (251.89136pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 S(i,j) += cc * prim_overlap(pi.alpha, 
 basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);[] 
  []
 
 
-Overfull \hbox (251.89136pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (251.89136pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 T(i,j) += cc * prim_kinetic(pi.alpha, 
 basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);[] 
  []
 
 
-Overfull \hbox (359.4004pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (359.4004pt too wide) in paragraph at lines 1561--1561
 []                        \T1/cmtt/m/n/10.95 V(i,j) += cc * at.Z * prim_nuclear
 (pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].a
 ng, at.pos);[] 
  []
 
 
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 1561--1561
 []                                    \T1/cmtt/m/n/10.95 val += pi.coeff * pj.c
 oeff * pk.coeff * pl.coeff *[] 
  []
 
-
-Overfull \hbox (268.86647pt too wide) in paragraph at lines 1537--1537
+[29]
+Overfull \hbox (268.86647pt too wide) in paragraph at lines 1561--1561
 []                                           \T1/cmtt/m/n/10.95 prim_eri(pi.alp
 ha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,[] 
  []
 
 
-Overfull \hbox (274.52484pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (274.52484pt too wide) in paragraph at lines 1561--1561
 []                                                    \T1/cmtt/m/n/10.95 pk.alp
 ha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang);[] 
 
  []
 
 
-Overfull \hbox (99.11534pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (99.11534pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 ERI[idx4(i,j,k,l)] = ERI[idx4(j,i,k,l)
 ] = ERI[idx4(i,j,l,k)] = ERI[idx4(j,i,l,k)] =[] 
  []
 
 
-Overfull \hbox (127.4072pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (127.4072pt too wide) in paragraph at lines 1561--1561
 []                    \T1/cmtt/m/n/10.95 ERI[idx4(k,l,i,j)] = ERI[idx4(l,k,i,j)
 ] = ERI[idx4(k,l,j,i)] = ERI[idx4(l,k,j,i)] = val;[] 
  []
 
 
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 E_nuc += (atoms[i].Z * atoms[j].Z) / (atoms[i]
 .pos - atoms[j].pos).norm();[] 
  []
 
 
-Overfull \hbox (291.49995pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (291.49995pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 Eigen::MatrixXd X = es_S.eigenvectors() * es_S.eigenva
 lues().array().rsqrt().matrix().asDiagonal() * es_S.eigenvectors().transpose();
 [] 
  []
 
-[28]
-Overfull \hbox (31.21489pt too wide) in paragraph at lines 1537--1537
+
+Overfull \hbox (31.21489pt too wide) in paragraph at lines 1561--1561
 []                        \T1/cmtt/m/n/10.95 G(m,n) += P(l,s) * (ERI[idx4(m,n,l
 ,s)] - 0.5 * ERI[idx4(m,l,n,s)]);[] 
  []
 
 
-Overfull \hbox (25.55652pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (25.55652pt too wide) in paragraph at lines 1561--1561
 []        \T1/cmtt/m/n/10.95 W = 2.0 * C_occ * es_F.eigenvalues().head(n_occ).a
 sDiagonal() * C_occ.transpose();[] 
  []
 
 
-Overfull \hbox (31.21489pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (31.21489pt too wide) in paragraph at lines 1561--1561
 []                                        \T1/cmtt/m/n/10.95 gv += (pi.coeff * 
 pj.coeff * pa.coeff * pb.coeff) *[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 1561--1561
 []                                              \T1/cmtt/m/n/10.95 prim_geminal
 _gradf(pi.alpha, basis[i].center, basis[i].ang,[] 
  []
 
 
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 1561--1561
 []                                                                 \T1/cmtt/m/n
 /10.95 pj.alpha, basis[j].center, basis[j].ang,[] 
  []
 
-
-Overfull \hbox (110.43208pt too wide) in paragraph at lines 1537--1537
+[30]
+Overfull \hbox (110.43208pt too wide) in paragraph at lines 1561--1561
 []                                                                 \T1/cmtt/m/n
 /10.95 pa.alpha, basis[a].center, basis[a].ang,[] 
  []
 
 
-Overfull \hbox (178.33253pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (178.33253pt too wide) in paragraph at lines 1561--1561
 []                                                                 \T1/cmtt/m/n
 /10.95 pb.alpha, basis[b].center, basis[b].ang, gammas[k]);[] 
  []
 
 
-Overfull \hbox (36.87326pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (36.87326pt too wide) in paragraph at lines 1561--1561
 []                        \T1/cmtt/m/n/10.95 for (int d = 0; d < 3; ++d) gradf_
 tens[k][d][idx4(i,j,a,b)] = gv[d];[] 
  []
 
 
-Overfull \hbox (246.23299pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (246.23299pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 std::vector<std::vector<std::vector<double>>> pair_R2(
 M, std::vector<std::vector<double>>(M, std::vector<double>(sz4, 0.0)));[] 
  []
 
 
-Overfull \hbox (359.4004pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (359.4004pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 double E_hall = run_transcorrelated_mol_step(N, n_occ,
  E_nuc, H_core, X, S_inv, ERI, gammas, gtens, gradf_tens, pair_R2, c_gem, P_tc,
  res_dummy);[] 
  []
 
-[29]
-Overfull \hbox (8.5814pt too wide) in paragraph at lines 1537--1537
+
+Overfull \hbox (8.5814pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 grad_out = compute_analytic_gradients(atoms, basis, at
 om_map, P, W, c_gem, gammas);[] 
  []
 
 
-Overfull \hbox (240.57462pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (240.57462pt too wide) in paragraph at lines 1561--1561
 []\T1/cmtt/m/n/10.95 static void optimize_geometry(const std::string& name, std
 ::vector<Atom> atoms, bool is_h2o, const std::vector<double>& c_gem) {[] 
  []
 
 
-Overfull \hbox (42.53163pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (42.53163pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 std::cout << "=== Analytic Nuclear Gradient Geometry O
 ptimization: " << name << " ===\n";[] 
  []
 
 
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 1561--1561
 []        \T1/cmtt/m/n/10.95 for (const auto& g : grad) max_f = std::max(max_f,
  g.lpNorm<Eigen::Infinity>());[] 
  []
 
 
-Overfull \hbox (104.77371pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (104.77371pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 std::cout << "Step " << std::setw(2) << step <
 < " | R_HH = " << std::setprecision(5) << r_hh[] 
  []
 
 
-Overfull \hbox (461.25108pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (461.25108pt too wide) in paragraph at lines 1561--1561
 []                      \T1/cmtt/m/n/10.95 << " Bohr | E = " << std::setprecisi
 on(8) << E << " Ha | max|grad| = " << std::scientific << std::setprecision(2) <
 < max_f << std::fixed << "\n";[] 
  []
 
 
-Overfull \hbox (53.84837pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (53.84837pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 Eigen::Vector3d v1 = atoms[1].pos - atoms[0].p
 os, v2 = atoms[2].pos - atoms[0].pos;[] 
  []
 
 
-Overfull \hbox (116.09045pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (116.09045pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 double ang = std::acos(v1.dot(v2) / (v1.norm()
  * v2.norm())) * 180.0 / 3.14159265358979323846;[] 
  []
 
 
-Overfull \hbox (104.77371pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (104.77371pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 std::cout << "Step " << std::setw(2) << step <
 < " | R_OH = " << std::setprecision(5) << r_oh[] 
  []
 
 
-Overfull \hbox (195.30765pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (195.30765pt too wide) in paragraph at lines 1561--1561
 []                      \T1/cmtt/m/n/10.95 << " Bohr | Angle = " << std::setpre
 cision(2) << ang << " deg | E = " << std::setprecision(8) << E[] 
  []
 
 
-Overfull \hbox (195.30765pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (195.30765pt too wide) in paragraph at lines 1561--1561
 []                      \T1/cmtt/m/n/10.95 << " Ha | max|grad| = " << std::scie
 ntific << std::setprecision(2) << max_f << std::fixed << "\n";[] 
  []
 
 
-Overfull \hbox (19.89815pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (19.89815pt too wide) in paragraph at lines 1561--1561
 []            \T1/cmtt/m/n/10.95 std::cout << "Converged to stationary point (m
 ax|grad| < 1e-4 Ha/Bohr)!\n\n";[] 
  []
 
-
-Overfull \hbox (2.92303pt too wide) in paragraph at lines 1537--1537
+[31]
+Overfull \hbox (2.92303pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 // Start H2O distorted (R_OH = 1.85 Bohr, Angle = 96 d
 eg) and relax to equilibrium[] 
  []
 
 
-Overfull \hbox (415.98412pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (415.98412pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 std::vector<Atom> h2o_init = {{8, {0.0, 0.0, 0.0}}, {1
 , {0.0, 1.85*std::sin(ha), -1.85*std::cos(ha)}}, {1, {0.0, -1.85*std::sin(ha), 
 -1.85*std::cos(ha)}}};[] 
  []
 
 
-Overfull \hbox (14.23978pt too wide) in paragraph at lines 1537--1537
+Overfull \hbox (14.23978pt too wide) in paragraph at lines 1561--1561
 []    \T1/cmtt/m/n/10.95 optimize_geometry("H2O (3-21G, Hall-TC)", h2o_init, tr
 ue, {-0.008, -0.005, -0.002});[] 
  []
 
-[30] [31] (./hall_factorised_wavefunction.aux)
+[32] (./hall_factorised_wavefunction.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -1548,7 +1562,7 @@ L3 programming layer <2026-01-19>
 Here is how much of TeX's memory you used:
  3410 strings out of 469514
  48443 string characters out of 5470071
- 492132 words of memory out of 5000000
+ 484975 words of memory out of 5000000
  32030 multiletter control sequences out of 15000+600000
  645420 words of font info for 82 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
@@ -1575,10 +1589,10 @@ c/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfon
 ts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cm
 sy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pf
 b>
-Output written on hall_factorised_wavefunction.pdf (31 pages, 1495128 bytes).
+Output written on hall_factorised_wavefunction.pdf (32 pages, 1498930 bytes).
 PDF statistics:
- 570 PDF objects out of 1000 (max. 8388607)
- 146 compressed objects within 2 object streams
+ 576 PDF objects out of 1000 (max. 8388607)
+ 148 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  11 words of extra memory for PDF output out of 10000 (max. 10000000)
 

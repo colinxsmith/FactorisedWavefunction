@@ -5,5 +5,8 @@
 \contentsline {subsection}{\numberline {2.1}Helium Atom Progression ($s \to p \to d$ \& Self-Consistent $\Phi \leftrightarrow L$)}{2}{}%
 \contentsline {subsection}{\numberline {2.2}1D \& 2D Potential Energy Surfaces ($\text {H}_2$ and $\text {H}_2\text {O}$)}{2}{}%
 \contentsline {subsection}{\numberline {2.3}Molecular Electron Density Surfaces ($\text {H}_2\text {O}$ at Optimised Geometry)}{2}{}%
-\contentsline {subsection}{\numberline {2.4}Analytic Nuclear Gradient Geometry Optimisation}{4}{}%
-\contentsline {section}{\numberline {3}Complete C++17 Source Code}{4}{}%
+\contentsline {subsection}{\numberline {2.4}Molecular Electron Density Surfaces ($\text {H}_2\text {O}$ at Optimised Geometry)}{3}{}%
+\contentsline {subsection}{\numberline {2.5}Molecular Electron Density Surfaces ($\text {H}_2\text {O}$ at Optimised Geometry)}{4}{}%
+\contentsline {subsection}{\numberline {2.6}Molecular Electron Density Surfaces ($\text {H}_2\text {O}$ at Optimised Geometry)}{4}{}%
+\contentsline {subsection}{\numberline {2.7}Analytic Nuclear Gradient Geometry Optimisation}{4}{}%
+\contentsline {section}{\numberline {3}Complete C++17 Source Code}{5}{}%
