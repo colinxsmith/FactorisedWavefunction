@@ -1,0 +1,15 @@
+python3 -c '
+with open("build_all.py") as f: s = f.read()
+sec = r"""\subsection{Molecular Electron Density Surfaces ($\text{H}_2\text{O}$ at Optimised Geometry)}
+Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
+\end{figure}
+
+\subsection{Analytic Nuclear Gradient Geometry Optimisation}"""
+s = s.replace(r"\subsection{Analytic Nuclear Gradient Geometry Optimisation}", sec)
+with open("build_all.py", "w") as f: f.write(s)
+' && python3 build_all.py && pdflatex hall_factorised_wavefunction.tex && pdflatex hall_factorised_wavefunction.tex
+
