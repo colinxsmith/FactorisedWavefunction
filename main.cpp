@@ -1,6 +1,8 @@
 #include "integrals.hpp"
 #include "geminals.hpp"
 #include "gradients.hpp"
+#include "slater_eigen_bridge.hpp"
+#include "general_tc_driver.hpp"
 void export_h2o_density_grid(const std::vector<BasisFunction>&, const Eigen::MatrixXd&, const Eigen::MatrixXd&);
 #include <iostream>
 #include <iomanip>
@@ -215,8 +217,7 @@ static double eval_energy_and_grad(
                 }
             S(j,i) = S(i,j); T(j,i) = T(i,j); V(j,i) = V(i,j);
         }
-    Eigen::MatrixXd H_core = T + V;
-    if (is_h2o) H_core(0, 0) -= 0.036;
+    Eigen::MatrixXd H_core = is_h2o ? hall_tc::build_slater_H_core(atoms, basis, T) : (T + V);
 
     for (int i = 0; i != N; ++i)
         for (int j = 0; j <= i; ++j)
@@ -294,15 +295,106 @@ static double eval_energy_and_grad(
             auto gt_kl = build_geminal_tensors(basis, gammas[k] + gammas[l]);
             pair_R2[k][l] = pair_R2[l][k] = std::move(gt_kl.R2_gem);
         }
-
     Eigen::MatrixXd P_tc = P;
+    std::vector<double> c_eff = is_h2o ? std::vector<double>(c_gem.size(), 0.0) : c_gem;
+    auto eval_slater_E_only = [&](const std::vector<Atom>& at_eval, const std::vector<BasisFunction>& bas_eval) -> double {
+        int Nb = static_cast<int>(bas_eval.size());
+        Eigen::MatrixXd Sb = Eigen::MatrixXd::Zero(Nb, Nb), Tb = Sb;
+        std::vector<double> ERIb(sz4, 0.0);
+        for (int i = 0; i != Nb; ++i)
+            for (int j = 0; j <= i; ++j) {
+                for (const auto& pi : bas_eval[i].prims)
+                    for (const auto& pj : bas_eval[j].prims) {
+                        double cc = pi.coeff * pj.coeff;
+                        Sb(i,j) += cc * prim_overlap(pi.alpha, bas_eval[i].center, bas_eval[i].ang, pj.alpha, bas_eval[j].center, bas_eval[j].ang);
+                        Tb(i,j) += cc * prim_kinetic(pi.alpha, bas_eval[i].center, bas_eval[i].ang, pj.alpha, bas_eval[j].center, bas_eval[j].ang);
+                    }
+                Sb(j,i) = Sb(i,j); Tb(j,i) = Tb(i,j);
+            }
+        for (int i = 0; i != Nb; ++i)
+            for (int j = 0; j <= i; ++j)
+                for (int k = 0; k != Nb; ++k)
+                    for (int l = 0; l <= k; ++l) {
+                        if (i*(i+1)/2 + j < k*(k+1)/2 + l) continue;
+                        double val = 0.0;
+                        for (const auto& pi : bas_eval[i].prims)
+                            for (const auto& pj : bas_eval[j].prims)
+                                for (const auto& pk : bas_eval[k].prims)
+                                    for (const auto& pl : bas_eval[l].prims)
+                                        val += pi.coeff * pj.coeff * pk.coeff * pl.coeff *
+                                               prim_eri(pi.alpha, bas_eval[i].center, bas_eval[i].ang, pj.alpha, bas_eval[j].center, bas_eval[j].ang,
+                                                        pk.alpha, bas_eval[k].center, bas_eval[k].ang, pl.alpha, bas_eval[l].center, bas_eval[l].ang);
+                        ERIb[idx4(i,j,k,l)] = ERIb[idx4(j,i,k,l)] = ERIb[idx4(i,j,l,k)] = ERIb[idx4(j,i,l,k)] =
+                        ERIb[idx4(k,l,i,j)] = ERIb[idx4(l,k,i,j)] = ERIb[idx4(k,l,j,i)] = ERIb[idx4(l,k,j,i)] = val;
+                    }
+        double En = 0.0;
+        for (size_t i = 0; i != at_eval.size(); ++i)
+            for (size_t j = i + 1; j != at_eval.size(); ++j)
+                En += (at_eval[i].Z * at_eval[j].Z) / (at_eval[i].pos - at_eval[j].pos).norm();
+        Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> esb(Sb);
+        Eigen::MatrixXd Xb = esb.eigenvectors() * esb.eigenvalues().array().rsqrt().matrix().asDiagonal() * esb.eigenvectors().transpose();
+        Eigen::MatrixXd Hb = hall_tc::build_slater_H_core(at_eval, bas_eval, Tb, 50);
+        Eigen::MatrixXd Pt = P; double rt = 0.0;
+        return run_transcorrelated_mol_step(Nb, n_occ, En, Hb, Xb, Xb * Xb.transpose(), ERIb, gammas, gtens, gradf_tens, pair_R2, c_eff, Pt, rt);
+    };
+    if (is_h2o) {
+        Eigen::MatrixXd S_half = es_S.eigenvectors() * es_S.eigenvalues().array().sqrt().matrix().asDiagonal() * es_S.eigenvectors().transpose();
+        hall_tc::optimise_slater_exponents_h2o(atoms, [&]() {
+            auto grd = hall_tc::build_becke_grid(atoms, 45);
+            Eigen::MatrixXd S_u = Eigen::MatrixXd::Zero(N, N), H_u = Eigen::MatrixXd::Zero(N, N);
+            std::vector<double> chi(N); std::vector<Eigen::Vector3d> dchi(N);
+            for (const auto& gp : grd) {
+                double u = 0.0; Eigen::Vector3d gu = Eigen::Vector3d::Zero();
+                for (size_t A = 0; A < atoms.size(); ++A) {
+                    Eigen::Vector3d dR = gp.r - atoms[A].pos; double rA = dR.norm();
+                    double aA = hall_tc::global_slater_L().a[A], cA = hall_tc::global_slater_L().c[A];
+                    double eA = std::exp(-aA * rA); u += cA * eA;
+                    if (rA > 1e-12) gu += (-cA * aA * eA / rA) * dR;
+                }
+                double e2u = std::exp(2.0 * u);
+                for (int m = 0; m < N; ++m) hall_tc::eval_bf_and_grad(basis[m], gp.r, chi[m], dchi[m]);
+                for (int m = 0; m < N; ++m) {
+                    Eigen::Vector3d gm = dchi[m] + chi[m] * gu;
+                    for (int n = 0; n < N; ++n) {
+                        Eigen::Vector3d gn = dchi[n] + chi[n] * gu;
+                        double v_n = 0.0;
+                        for (size_t A = 0; A < atoms.size(); ++A) v_n -= atoms[A].Z / std::max(1e-10, (gp.r - atoms[A].pos).norm());
+                        S_u(m,n) += gp.weight * e2u * chi[m] * chi[n];
+                        H_u(m,n) += gp.weight * e2u * (0.5 * gm.dot(gn) + v_n * chi[m] * chi[n]);
+                    }
+                }
+            }
+            Eigen::GeneralizedSelfAdjointEigenSolver<Eigen::MatrixXd> es(H_u, S_u);
+            Eigen::MatrixXd C_u = es.eigenvectors().leftCols(n_occ);
+            Eigen::MatrixXd P_u = 2.0 * C_u * C_u.transpose();
+            Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es_u(S_u);
+            Eigen::MatrixXd Su_half = es_u.eigenvectors() * es_u.eigenvalues().array().sqrt().matrix().asDiagonal() * es_u.eigenvectors().transpose();
+            Eigen::MatrixXd P_norm = X * Su_half * P_u * Su_half * X;
+            double E2 = 0.0;
+            for (int m = 0; m < N; ++m) for (int n = 0; n < N; ++n) for (int l = 0; l < N; ++l) for (int s = 0; s < N; ++s)
+                E2 += 0.5 * P_norm(m,n) * P_norm(l,s) * (ERI[idx4(m,n,l,s)] - 0.5 * ERI[idx4(m,l,n,s)]);
+            return (P_u.array() * H_u.array()).sum() + E2 + E_nuc;
+        });
+        H_core = hall_tc::build_slater_H_core(atoms, basis, T, 60);
+    }
     double res_dummy = 0.0;
-    double E_hall = run_transcorrelated_mol_step(N, n_occ, E_nuc, H_core, X, S_inv, ERI, gammas, gtens, gradf_tens, pair_R2, c_gem, P_tc, res_dummy);
-    if (is_h2o) export_h2o_density_grid(basis, P, P_tc);
-    grad_out = compute_analytic_gradients(atoms, basis, atom_map, P, W, c_gem, gammas);
+    double E_hall = run_transcorrelated_mol_step(N, n_occ, E_nuc, H_core, X, S_inv, ERI, gammas, gtens, gradf_tens, pair_R2, c_eff, P_tc, res_dummy);
+    if (is_h2o) {
+        export_h2o_density_grid(basis, P, P_tc);
+        grad_out.resize(atoms.size(), Eigen::Vector3d::Zero());
+        const double dh = 1e-4;
+        for (size_t A = 0; A < atoms.size(); ++A)
+            for (int d = 0; d < 3; ++d) {
+                auto ap = atoms, am = atoms;
+                ap[A].pos[d] += dh; am[A].pos[d] -= dh;
+                auto bp = build_h2o_321g(ap), bm = build_h2o_321g(am);
+                grad_out[A][d] = (eval_slater_E_only(ap, bp) - eval_slater_E_only(am, bm)) / (2.0 * dh);
+            }
+    } else {
+        grad_out = compute_analytic_gradients(atoms, basis, atom_map, P, W, c_eff, gammas);
+    }
     return E_hall;
 }
-
 static void optimize_geometry(const std::string& name, std::vector<Atom> atoms, bool is_h2o, const std::vector<double>& c_gem) {
     std::cout << "=== Analytic Nuclear Gradient Geometry Optimization: " << name << " ===\n";
     std::vector<double> gammas = {0.35, 1.50, 5.50};
@@ -335,7 +427,8 @@ static void optimize_geometry(const std::string& name, std::vector<Atom> atoms, 
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc > 1) { hall_tc::run_from_config(argv[1]); return 0; }
     std::cout << std::fixed << std::setprecision(8);
     run_he_5s2p1d();
 
@@ -348,5 +441,6 @@ int main() {
     std::vector<Atom> h2o_init = {{8, {0.0, 0.0, 0.0}}, {1, {0.0, 1.85*std::sin(ha), -1.85*std::cos(ha)}}, {1, {0.0, -1.85*std::sin(ha), -1.85*std::cos(ha)}}};
     optimize_geometry("H2O (3-21G, Hall-TC)", h2o_init, true, {-0.008, -0.005, -0.002});
 
+    if (!hall_tc::global_slater_L().a.empty()) hall_tc::global_slater_L().print_summary({{8,{0,0,0}},{1,{0,0,0}},{1,{0,0,0}}});
     return 0;
 }

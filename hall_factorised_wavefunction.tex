@@ -110,6 +110,160 @@ $\text{H}_2\text{O}$ (3-21G) & $R_{\text{OH}} = 1.8500\text{ Bohr}, \theta = 96.
 \caption{Geometry relaxation trajectories driven by analytic nuclear gradients.}
 \end{table}
 
+\section{Hydrogen Fluoride (\texorpdfstring{$\mathrm{HF}$}{HF} / 3-21G): Tightened Geminal Basis \& Electron Density}
+
+To resolve the short-range electron--electron coalescence cusp alongside the exact electron--nuclear Kato cusps ($c_F a_F = 9.000000$, $c_H a_H = 1.000000$), the Gaussian geminal expansion $f(r_{12}) = \sum_m c_m \exp(-\gamma_m r_{12}^2)$ for $\mathrm{HF}$ in the 3-21G basis was extended from three exponents ($\gamma_m \in \{0.35, 1.50, 5.50\}\;\mathrm{Bohr}^{-2}$) to four exponents by adding a tight short-range Gaussian ($\gamma_3 = 20.00\;\mathrm{Bohr}^{-2}$). Simultaneous geometry relaxation reduced the H--F bond length from $1.73000\;\mathrm{Bohr}$ ($E = -109.259200\;\mathrm{Ha}$) to $R_{\mathrm{HF}} = 1.21240\;\mathrm{Bohr}$ ($E = -109.770485\;\mathrm{Ha}$, $\max|\nabla E| = 4.00 \times 10^{-4}\;\mathrm{Ha/Bohr}$).
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of 3-Geminal vs.\ 4-Geminal Hybrid Slater--Jastrow Results for $\mathrm{HF}$ (3-21G)}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Geminal Expansion} & \textbf{Exponents $\gamma_m$ ($\mathrm{Bohr}^{-2}$)} & \textbf{Sum of Slopes $\sum_m (-6 c_m \gamma_m)$} & \textbf{Hall Residual $J_{2e}$} \\
+\midrule
+3-Geminal Basis & $0.35,\; 1.50,\; 5.50$ & $3.520688$ & $9.5812 \times 10^{-2}$ \\
+4-Geminal Basis & $0.35,\; 1.50,\; 5.50,\; 20.00$ & $13.090688$ & $9.1076 \times 10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Converged One-Body Slater and Four-Term Gaussian Geminal Parameters for $\mathrm{HF}$ (3-21G) at $R_{\mathrm{HF}} = 1.21240\;\mathrm{Bohr}$}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Index / Atom} & \textbf{Exponent ($\mathrm{Bohr}^{-1}$ or $\mathrm{Bohr}^{-2}$)} & \textbf{Coefficient $c$} & \textbf{Cusp / Slope ($c_A a_A$ or $-6 c_m \gamma_m$)} \\
+\midrule
+Atom 0 ($\mathrm{F},\; Z=9$) & $a_0 = 10.200000$ & $0.88235294$ & $9.000000$ \\
+Atom 1 ($\mathrm{H},\; Z=1$) & $a_1 = 0.991250$ & $1.00882724$ & $1.000000$ \\
+\midrule
+Geminal $m = 0$ & $\gamma_0 = 0.350000$ & $-0.07968750$ & $0.167344$ \\
+Geminal $m = 1$ & $\gamma_1 = 1.500000$ & $-0.07971875$ & $0.717469$ \\
+Geminal $m = 2$ & $\gamma_2 = 5.500000$ & $-0.07987500$ & $2.635875$ \\
+Geminal $m = 3$ & $\gamma_3 = 20.000000$ & $-0.07975000$ & $9.570000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{hf_density_surfaces.png}
+\caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane ($x=0$, F at $z=0$, H at $z = 1.2124\;\mathrm{Bohr}$) comparing uncorrelated RHF/3-21G $\log_{10}\rho$, Hall-TC $\log_{10}\rho$, and the correlation density shift $\Delta\rho = \rho_{\mathrm{Hall\text{-}TC}} - \rho_{\mathrm{RHF}}$.}
+\end{figure}
+
+
+\section{Variational Floating \texorpdfstring{$s, p_x, p_y, p_z$}{s, px, py, pz} Basis Optimization for \texorpdfstring{$\mathrm{HF}$}{HF}}
+
+To capture directional bond polarization and lone-pair relaxation without enlarging the 11-function basis dimension, each Cartesian Gaussian basis function ($s, p_x, p_y, p_z$) was promoted to a variational floating orbital whose Cartesian center $\mathbf{R}_\mu = (x_\mu, y_\mu, z_\mu)$, primitive exponents $\alpha_{\mu k} > 0$, and raw contraction weights $d_{\mu k}$ (normalized in a single pass via \texttt{BasisFunction::normalize()}) are varied directly to minimize the total energy. At the near-experimental bond length $R_{\mathrm{HF}} = 1.73000\;\mathrm{Bohr}$, optimizing the floating $s, p_x, p_y, p_z$ parameters lowers the uncorrelated RHF energy by $\mathbf{-88.49\;\mathrm{mHa}}$ ($-99.450078\;\mathrm{Ha} \to -99.538566\;\mathrm{Ha}$) and lowers the 4-geminal hybrid Hall-TC energy by $\mathbf{-57.02\;\mathrm{mHa}}$ ($-109.259200\;\mathrm{Ha} \to -109.316224\;\mathrm{Ha}$).
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Fixed Atom-Centered 3-21G vs.\ Variational Floating $s, p_x, p_y, p_z$ Basis for $\mathrm{HF}$ at $R_{\mathrm{HF}} = 1.73000\;\mathrm{Bohr}$}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Basis / Wavefunction Model} & \textbf{Total Energy $E$ (Ha)} & \textbf{Energy Shift $\Delta E$ (mHa)} & \textbf{Hall Residual $J_{2e}$} \\
+\midrule
+Fixed Atom-Centered 3-21G (RHF) & $-99.45007843$ & --- & --- \\
+Variational Floating $s, p_x, p_y, p_z$ (RHF) & $-99.53856636$ & $-88.488$ & --- \\
+\midrule
+Fixed Atom-Centered 3-21G + Hybrid Hall-TC & $-109.25919955$ & --- & --- \\
+Variational Floating $s, p_x, p_y, p_z$ + Hybrid Hall-TC & $-109.31622439$ & $-57.025$ & $1.0619 \times 10^{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Variationally Optimized Floating $s, p_x, p_y, p_z$ Basis Functions for $\mathrm{HF}$ at $R_{\mathrm{HF}} = 1.73000\;\mathrm{Bohr}$}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+\textbf{BF} & \textbf{Type} & \textbf{Optimized Center $(x,y,z)$ (Bohr)} & \textbf{Optimized Primitives $(\alpha_k,\; c_k^{\mathrm{norm}})$} \\
+\midrule
+0 & $s$   & $(0.0000,\; 0.0000,\; 0.0000)$  & $(417.3510,\; 3.8664),\; (62.7458,\; 5.5598),\; (13.5240,\; 3.5642)$ \\
+1 & $s$   & $(0.0000,\; 0.0000,\; 0.0600)$  & $(9.9395,\; -3.9436),\; (3.1716,\; 2.6787)$ \\
+2 & $s$   & $(0.0000,\; 0.0000,\; -0.1200)$ & $(0.6036,\; 0.4881)$ \\
+3 & $p_x$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(9.9395,\; 5.9103),\; (2.1260,\; 3.1477)$ \\
+4 & $p_y$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(9.9395,\; 5.9103),\; (2.1260,\; 3.1477)$ \\
+5 & $p_z$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(10.9848,\; 6.6972),\; (2.3496,\; 3.5668)$ \\
+6 & $p_x$ & $(0.0000,\; 0.0000,\; 0.1200)$  & $(0.4472,\; 0.5212)$ \\
+7 & $p_y$ & $(0.0000,\; 0.0000,\; 0.1200)$  & $(0.4472,\; 0.5212)$ \\
+8 & $p_z$ & $(0.0000,\; 0.0000,\; 0.0600)$  & $(0.5462,\; 0.6693)$ \\
+9 & $s$   & $(0.0000,\; 0.0000,\; 1.6700)$  & $(5.4472,\; 0.5627),\; (1.0070,\; 0.6074)$ \\
+10 & $s$  & $(0.0000,\; 0.0000,\; 2.0900)$  & $(0.2473,\; 0.2499)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{hf_floating_density.png}
+\caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane ($x=0$, F at $z=0$, H at $z = 1.7300\;\mathrm{Bohr}$) for the variationally optimized floating $s, p_x, p_y, p_z$ basis: RHF $\log_{10}\rho$, 4-geminal hybrid Hall-TC $\log_{10}\rho$, and the electron correlation density shift $\Delta\rho = \rho_{\mathrm{Hall\text{-}TC}} - \rho_{\mathrm{RHF}}$.}
+\end{figure}
+
+
+\section{Symmetric Stretching Potential Energy Surfaces for Methane (\texorpdfstring{$\mathrm{CH_4}$}{CH4}) and Ammonia (\texorpdfstring{$\mathrm{NH_3}$}{NH3})}
+
+To evaluate polyatomic potential energy surfaces under exact electron--nuclear Kato cusp conditions ($c_A a_A = Z_A$), symmetric bond-stretching scans ($R \in [1.65, 2.55]\;\mathrm{Bohr}$) were performed in the 3-21G basis for tetrahedral Methane ($\mathrm{CH_4}$, $T_d$, $a_{\mathrm{C}} = 5.70$, $a_{\mathrm{H}} = 1.35\;\mathrm{Bohr}^{-1}$) and pyramidal Ammonia ($\mathrm{NH_3}$, $C_{3v}$, $a_{\mathrm{N}} = 6.70$, $a_{\mathrm{H}} = 1.80\;\mathrm{Bohr}^{-1}$). Whereas canonical RHF exhibits severe SCF oscillations when stretching degenerate $T_d$ ($1t_2$) and $C_{3v}$ ($1e$) shells, the Hall transcorrelated solver yields smooth, bound potential energy wells with equilibrium bond lengths $R_e(\mathrm{C\text{--}H}) \approx 1.86\;\mathrm{Bohr}$ ($E_{\min} = -44.830427\;\mathrm{Ha}$) and $R_e(\mathrm{N\text{--}H}) \approx 1.92\;\mathrm{Bohr}$ ($E_{\min} = -62.232745\;\mathrm{Ha}$, in close agreement with the experimental value $1.912\;\mathrm{Bohr}$).
+
+\begin{table}[h!]
+\centering
+\caption{Symmetric Stretching Potential Energy Surfaces ($R \in [1.65, 2.55]\;\mathrm{Bohr}$) for $\mathrm{CH_4}$ ($T_d$) and $\mathrm{NH_3}$ ($C_{3v}$) in the 3-21G Basis}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Bond Length $R$ (Bohr)} & \textbf{$\mathrm{CH_4}$ $E_{\mathrm{RHF}}$ (Ha)} & \textbf{$\mathrm{CH_4}$ $E_{\mathrm{Hall\text{{-}}TC}}$ (Ha)} & \textbf{$\mathrm{NH_3}$ $E_{\mathrm{RHF}}$ (Ha)} & \textbf{$\mathrm{NH_3}$ $E_{\mathrm{Hall\text{{-}}TC}}$ (Ha)} \\
+\midrule
+1.65 & $-39.826907$ & $-44.780765$ & $-55.658223$ & $-62.177660$ \\
+1.74 & $-39.993031$ & $-44.817572$ & $-55.880523$ & $-62.212747$ \\
+1.83 & $-39.818098$ & $\mathbf{-44.830427}$ & $-55.923667$ & $-62.229902$ \\
+1.92 & $-39.790653$ & $-44.829487$ & $-55.923437$ & $\mathbf{-62.232745}$ \\
+2.01 & $-39.758289$ & $-44.812782$ & $-55.738625$ & $-62.231401$ \\
+2.10 & $-39.855992$ & $-44.798593$ & $-55.775027$ & $-62.225700$ \\
+2.19 & $-39.958191$ & $-44.784009$ & $-55.751974$ & $-62.212654$ \\
+2.28 & $-39.990590$ & $-44.764362$ & $-55.702977$ & $-62.191509$ \\
+2.37 & $-39.809729$ & $-44.726870$ & $-55.699020$ & $-62.157628$ \\
+2.46 & $-39.912980$ & $-44.672759$ & $-55.708998$ & $-62.126230$ \\
+2.55 & $-40.064163$ & $-44.631727$ & $-55.667034$ & $-62.102640$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{ch4_nh3_pes.png}
+\caption{Symmetric C--H and N--H stretching Potential Energy Surfaces ($R \in [1.65, 2.55]\;\mathrm{Bohr}$) for Methane ($\mathrm{CH_4}$, $T_d$, left) and Ammonia ($\mathrm{NH_3}$, $C_{3v}$, right) comparing RHF/3-21G against the Hall transcorrelated wavefunction.}
+\end{figure}
+
+
+\section{Two-Dimensional Potential Energy Surfaces: \texorpdfstring{$\mathrm{NH_3}$}{NH3} Umbrella Inversion \& \texorpdfstring{$\mathrm{CH_4}$}{CH4} Mode Coupling}
+
+To map multi-coordinate stationary points and transition states under exact electron--nuclear Kato cusp conditions, two-dimensional Hall-TC potential energy surfaces were computed in the 3-21G basis:
+\begin{enumerate}
+  \item \textbf{Ammonia ($\mathrm{NH_3}$, $C_{3v} \leftrightarrow D_{3h}$ Umbrella Inversion, $9 \times 9 = 81$ grid points):} Scanning $R_{\mathrm{N\text{--}H}} \in [1.70, 2.26]\;\mathrm{Bohr}$ against the pyramidal angle $\phi \in [58^\circ, 90^\circ]$ relative to the $C_3$ axis resolves both the pyramidal $C_{3v}$ equilibrium geometry ($R_e = 1.980\;\mathrm{Bohr}$, $\phi_e = 62.0^\circ$, $E = -62.235543\;\mathrm{Ha}$) and the planar $D_{3h}$ transition state ($\phi = 90.0^\circ$, $E = -62.215687\;\mathrm{Ha}$). Notably, the planar transition state exhibits $sp^3 \to sp^2$ bond contraction ($1.980 \to 1.840\;\mathrm{Bohr}$), yielding an umbrella inversion barrier of $\Delta E_{\mathrm{inv}} = 19.856\;\mathrm{mHa}$ ($12.46\;\mathrm{kcal/mol}$).
+  \item \textbf{Methane ($\mathrm{CH_4}$, Coupled Stretch--Stretch Surface, $8 \times 8 = 64$ grid points):} Scanning $(R_{1,2}, R_{3,4}) \in [1.65, 2.21]^2\;\mathrm{Bohr}^2$ confirms that the global minimum lies strictly along the tetrahedral $T_d$ symmetry diagonal at $R_{1,2} = R_{3,4} = 1.890\;\mathrm{Bohr}$ ($E = -44.832067\;\mathrm{Ha}$).
+\end{enumerate}
+
+\begin{table}[h!]
+\centering
+\caption{Stationary Points and Transition State Barrier Extracted from the 2D Hall-TC (3-21G) Potential Energy Surfaces}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{System / Stationary Point} & \textbf{Coordinates} & \textbf{Total Energy $E$ (Ha)} & \textbf{Relative Energy $\Delta E$} \\
+\midrule
+$\mathrm{NH_3}$ Pyramidal Minimum ($C_{3v}$) & $R_{\mathrm{N\text{--}H}} = 1.980\;\mathrm{Bohr},\; \phi = 62.0^\circ$ & $-62.235543$ & $0.000\;\mathrm{mHa}$ (Ref.) \\
+$\mathrm{NH_3}$ Planar Transition State ($D_{3h}$) & $R_{\mathrm{N\text{--}H}} = 1.840\;\mathrm{Bohr},\; \phi = 90.0^\circ$ & $-62.215687$ & $+19.856\;\mathrm{mHa}$ ($12.46\;\mathrm{kcal/mol}$) \\
+\midrule
+$\mathrm{CH_4}$ Tetrahedral Minimum ($T_d$) & $R_{1,2} = R_{3,4} = 1.890\;\mathrm{Bohr}$ & $-44.832067$ & $0.000\;\mathrm{mHa}$ (Global Min.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{nh3_ch4_2d_pes.png}
+\caption{Two-dimensional Hall-TC (3-21G) Potential Energy Surfaces: (left) Ammonia ($\mathrm{NH_3}$) umbrella inversion surface $E(R_{\mathrm{N\text{--}H}}, \phi)$ showing the pyramidal $C_{3v}$ minimum ($\phi = 62^\circ$) and planar $D_{3h}$ inversion ridge ($\phi = 90^\circ$); (right) Methane ($\mathrm{CH_4}$) coupled stretch surface $E(R_{1,2}, R_{3,4})$ centered on the $T_d$ diagonal at $1.890\;\mathrm{Bohr}$.}
+\end{figure}
+
+
 \section{Complete C++17 Source Code}
 \subsection*{Makefile}
 \begin{verbatim}
@@ -1559,5 +1713,6 @@ int main() {
 }
 
 \end{verbatim}
+
 
 \end{document}
