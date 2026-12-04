@@ -1,0 +1,34 @@
+molecule_name    = H2O_Bond_LonePair_FSGO
+basis_set        = floating
+optimize_geom    = false
+optimize_basis   = true
+basis_opt_cycles = 6
+L_type           = slater_1b
+macro_cycles     = 4
+optimize_L       = true
+slater_cusp      = true
+begin_atoms
+  8   0.000000   0.000000   0.000000   8.20
+  1   0.000000   1.430000   1.110000   1.15
+  1   0.000000  -1.430000   1.110000   1.15
+end_atoms
+begin_shells
+  # 0-1: Oxygen 1s core s shells
+  s   0.0000   0.0000   0.0000   38.0000  1.0000000
+  s   0.0000   0.0000   0.0000    6.5000  1.0000000
+  # 2-3: Two O-H bond-centered floating s Gaussians (in yz-plane)
+  s   0.0000   0.7200   0.5600    1.1000  1.0000000
+  s   0.0000  -0.7200   0.5600    1.1000  1.0000000
+  # 4-5: Two sp3 lone-pair floating s Gaussians (in xz-plane behind Oxygen)
+  s   0.6500   0.0000  -0.5500    0.9500  1.0000000
+  s  -0.6500   0.0000  -0.5500    0.9500  1.0000000
+  # 6: Diffuse Oxygen valence s envelope
+  s   0.0000   0.0000  -0.1500    0.3500  1.0000000
+  # 7-9: Oxygen valence p (px, py, pz) polarization shells
+  px  0.0000   0.0000   0.0000    1.1000  1.0000000
+  py  0.0000   0.0000   0.0000    1.1000  1.0000000
+  pz  0.0000   0.0000  -0.1000    1.1000  1.0000000
+  # 10-11: Hydrogen atom-centered s cusp-anchor shells
+  s   0.0000   1.4300   1.1100    1.2500  1.0000000
+  s   0.0000  -1.4300   1.1100    1.2500  1.0000000
+end_shells

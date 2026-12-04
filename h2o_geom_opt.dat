@@ -1,0 +1,36 @@
+molecule_name    = H2O_Bond_LP_GeomOpt
+basis_set        = floating
+optimize_geom    = true
+grad_tol         = 5e-4
+max_geom_steps   = 20
+geom_step_alpha  = 0.25
+optimize_basis   = true
+basis_opt_cycles = 3
+L_type           = slater_1b
+macro_cycles     = 2
+optimize_L       = false
+slater_cusp      = true
+begin_atoms
+  8   0.000000   0.000000   0.000000   6.80
+  1   0.000000   1.434200   1.246400   0.85
+  1   0.000000  -1.434200   1.246400   0.85
+end_atoms
+begin_shells
+  # Oxygen core s
+  s   0.0000   0.0000   0.0000   41.9965  1.0000000
+  s   0.0000   0.0000   0.0000    6.5000  1.0000000
+  # Two O-H covalent bond floating s lobes
+  s   0.0000   0.3600   0.2300    0.6350  1.0000000
+  s   0.0000  -0.3600   0.2300    0.6350  1.0000000
+  # Two sp3 tetrahedral lone-pair floating s lobes
+  s   0.8900   0.0000  -0.1900    0.5214  1.0000000
+  s  -0.8900   0.0000  -0.1900    0.5214  1.0000000
+  # Diffuse valence s + p polarization
+  s   0.0000   0.0000   0.1500    0.2866  1.0000000
+  px  0.0000   0.0000   0.0000    2.0043  1.0000000
+  py  0.0000   0.0000   0.0000    2.0043  1.0000000
+  pz  0.0000   0.0000   0.0800    0.6672  1.0000000
+  # Hydrogen outer polarization s shells (anchored to H1, H2)
+  s   0.0000   1.5800   1.3800    0.6860  1.0000000
+  s   0.0000  -1.5800   1.3800    0.6860  1.0000000
+end_shells

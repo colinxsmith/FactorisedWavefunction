@@ -1,0 +1,17 @@
+molecule_name   = H2O_321G
+basis_set       = 3-21G
+optimize_geom   = true
+grad_tol        = 1e-4
+max_geom_steps = 45
+geom_step_alpha = 0.35
+L_type = geminal
+macro_cycles    = 4
+optimize_L      = true
+slater_cusp     = true
+geminal_gammas  = 0.35 1.50 5.50
+geminal_coeffs  = -0.008 -0.005 -0.002
+begin_atoms
+  8   0.000000   0.000000   0.000000   7.70
+  1   0.000000   1.380000   1.230000   1.15
+  1   0.000000  -1.380000   1.230000   1.15
+end_atoms

@@ -1,0 +1,16 @@
+molecule_name   = HF_321G
+basis_set       = 3-21G
+optimize_geom   = true
+grad_tol        = 1e-4
+max_geom_steps  = 25
+geom_step_alpha = 0.25
+L_type          = hybrid
+macro_cycles    = 4
+optimize_L      = true
+slater_cusp     = true
+geminal_gammas  = 0.35 1.50 5.50
+geminal_coeffs  = -0.015 -0.008 -0.003
+begin_atoms
+  9   0.000000   0.000000   0.000000   8.70
+  1   0.000000   0.000000   1.730000   1.15
+end_atoms

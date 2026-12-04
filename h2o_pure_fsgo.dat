@@ -1,0 +1,32 @@
+molecule_name    = H2O_Pure_FSGO_Slater1B
+basis_set        = floating
+optimize_geom    = false
+optimize_basis   = true
+basis_opt_cycles = 6
+L_type           = slater_1b
+macro_cycles     = 4
+optimize_L       = true
+slater_cusp      = true
+begin_atoms
+  8   0.000000   0.000000   0.000000   8.20
+  1   0.000000   1.430000   1.110000   1.15
+  1   0.000000  -1.430000   1.110000   1.15
+end_atoms
+begin_shells
+  # 0-2: Oxygen core & inner valence s shells
+  s   0.0000   0.0000   0.0000   42.0000  1.0000000
+  s   0.0000   0.0000   0.0000    7.5000  1.0000000
+  s   0.0000   0.0000   0.0000    1.8000  1.0000000
+  # 3-4: Two O-H covalent bond floating s Gaussians
+  s   0.0000   0.5500   0.4200    0.7500  1.0000000
+  s   0.0000  -0.5500   0.4200    0.7500  1.0000000
+  # 5-6: Two sp3 tetrahedral lone-pair floating s Gaussians (xz-plane)
+  s   0.7500   0.0000  -0.3500    0.6500  1.0000000
+  s  -0.7500   0.0000  -0.3500    0.6500  1.0000000
+  # 7-8: Two diffuse lone-pair / valence s lobes
+  s   0.4000   0.0000  -0.2500    0.2800  1.0000000
+  s  -0.4000   0.0000  -0.2500    0.2800  1.0000000
+  # 9-10: Two Hydrogen s cusp-anchor shells
+  s   0.0000   1.4300   1.1100    0.8500  1.0000000
+  s   0.0000  -1.4300   1.1100    0.8500  1.0000000
+end_shells
