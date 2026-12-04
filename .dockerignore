@@ -1,0 +1,8 @@
+*.o
+hf_solver
+*.csv
+*.log
+*.aux
+*.out
+*.toc
+*.pdf

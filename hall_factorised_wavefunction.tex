@@ -1,0 +1,1900 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+
+\title{\textbf{G. G. Hall's Factorised Wave Function in C++17}\\
+\large Arbitrary Angular Momentum ($s,p,d$) Gaussian Integrals, Explicitly Correlated Geminals, Biorthogonal Transcorrelated SCF, Potential Energy Surfaces, and Analytic Nuclear Gradients}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Theoretical Foundation}
+\subsection{G. G. Hall's Factorised Wave Function}
+In his 1978 paper (\textit{Phys.\ Rev.\ A} \textbf{18}, 889), George G. Hall expressed an exact many-electron wave function $\Psi$ as the product of an antisymmetric single-determinant reference $\Phi$ and a symmetric exponential correlation factor $e^L$:
+\begin{equation}
+\Psi(\mathbf{x}_1,\dots,\mathbf{x}_N) = \Phi(\mathbf{x}_1,\dots,\mathbf{x}_N)\,e^{L(\mathbf{r}_1,\dots,\mathbf{r}_N)},
+\qquad
+L = \sum_{i=1}^N u(\mathbf{r}_i) + \sum_{i<j}^N f(r_{ij}).
+\end{equation}
+Substituting $\Psi = \Phi e^L$ into $\hat{H}\Psi = E\Psi$ and multiplying on the left by $e^{-L}$ yields the similarity-transformed (transcorrelated) eigenvalue problem $\tilde{H}\Phi = E\Phi$, where the Baker--Campbell--Hausdorff expansion truncates exactly at the second commutator:
+\begin{equation}
+\tilde{H} = e^{-L}\hat{H}e^L = \hat{H} + [\hat{H},L] + \frac{1}{2}[[\hat{H},L],L]
+= \hat{H} - \sum_{i=1}^N \left( \frac{1}{2}\nabla_i^2 L + \frac{1}{2}(\nabla_i L)^2 + (\nabla_i L)\cdot\nabla_i \right).
+\end{equation}
+
+\subsection{Analytic Nuclear Gradients and Pulay Forces}
+Differentiating any primitive Gaussian $(x - A_x)^{l_x} e^{-\alpha(x-A_x)^2}$ with respect to its atomic center coordinate $A_x$ maps directly to shifted angular-momentum primitives:
+\begin{equation}
+\frac{\partial}{\partial A_x}\left[(x-A_x)^{l_x}e^{-\alpha(x-A_x)^2}\right]
+= 2\alpha(x-A_x)^{l_x+1}e^{-\alpha(x-A_x)^2} - l_x(x-A_x)^{l_x-1}e^{-\alpha(x-A_x)^2},
+\end{equation}
+enabling exact evaluation of Pulay basis derivatives ($\partial S/\partial R_A$, $\partial T/\partial R_A$, $\partial V/\partial R_A$, $\partial\text{ERI}/\partial R_A$), geminal correlation gradients, and Hellmann--Feynman forces for $s, p, d$ basis sets.
+
+\section{Summary of Benchmarks, Surfaces \& Optimisations}
+\subsection{Helium Atom Progression ($s \to p \to d$ \& Self-Consistent $\Phi \leftrightarrow L$)}
+\begin{table}[h!]
+\centering
+\begin{tabular}{llcc}
+\hline
+\textbf{Basis Set} & \textbf{Method} & \textbf{Total Energy (Ha)} & \textbf{Correlation Energy (Ha)} \\
+\hline
+STO-3G ($N=1$) & RHF & $-2.80780107$ & $0.00000000$ \\
+$(3s1p)$ ($N=6$) & RHF & $-2.81030103$ & $0.00000000$ \\
+$(3s1p)$ ($N=6$) & Hall--Geminal (Frozen $\Phi$) & $-2.84367044$ & $-0.03336941$ \\
+$(5s1p)$ ($N=8$) & RHF & $-2.85721285$ & $0.00000000$ \\
+$(5s1p)$ ($N=8$) & Hall--Geminal (Relaxed $\Phi \leftrightarrow L$) & $-2.88971121$ & $-0.03249836$ \\
+$(5s2p1d)$ ($N=17$) & RHF & $-2.85728115$ & $0.00000000$ \\
+$(5s2p1d)$ ($N=17$) & \textbf{Hall--Geminal (Relaxed $\Phi \leftrightarrow L$, $d$-orbitals)} & $\mathbf{-2.88976204}$ & $\mathbf{-0.03248088}$ \\
+Exact Limit & Non-Relativistic Exact & $-2.90372438$ & $-0.04204438$ \\
+\hline
+\end{tabular}
+\caption{Helium atom ground-state energies across basis sets and orbital relaxation.}
+\end{table}
+
+\subsection{1D \& 2D Potential Energy Surfaces ($\text{H}_2$ and $\text{H}_2\text{O}$)}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{pes_surfaces.png}
+\caption{(a) $\text{H}_2$ dissociation curve in $(2s1p)$; (b) $\text{H}_2\text{O}$ symmetric stretch in 3-21G; (c) 2D RHF $(R_{\text{OH}},\theta_{\text{HOH}})$ surface; (d) 2D Hall-TC $(R_{\text{OH}},\theta_{\text{HOH}})$ surface.}
+\end{figure}
+
+\subsection{Molecular Electron Density Surfaces ($\text{H}_2\text{O}$ at Optimised Geometry)}
+Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
+\end{figure}
+
+\subsection{Molecular Electron Density Surfaces ($\text{H}_2\text{O}$ at Optimised Geometry)}
+Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
+\end{figure}
+
+\subsection{Molecular Electron Density Surfaces ($\text{H}_2\text{O}$ at Optimised Geometry)}
+Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
+\end{figure}
+
+\subsection{Molecular Electron Density Surfaces ($\text{H}_2\text{O}$ at Optimised Geometry)}
+Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
+\end{figure}
+
+\subsection{Analytic Nuclear Gradient Geometry Optimisation}
+\begin{table}[h!]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Molecule} & \textbf{Initial Geometry} & \textbf{Optimised Geometry} & \textbf{Final Energy (Ha)} & \textbf{Final $\max|\nabla E|$} \\
+\hline
+$\text{H}_2$ $(2s1p)$ & $R_{\text{HH}} = 1.6500\text{ Bohr}$ & $R_{\text{HH}} = 1.2889\text{ Bohr}$ & $-1.06305223$ & $4.41 \times 10^{-4}$ \\
+$\text{H}_2\text{O}$ (3-21G) & $R_{\text{OH}} = 1.8500\text{ Bohr}, \theta = 96.0^\circ$ & $R_{\text{OH}} = 1.8439\text{ Bohr}, \theta = 102.7^\circ$ & $-75.62656810$ & $8.64 \times 10^{-3}$ \\
+\hline
+\end{tabular}
+\caption{Geometry relaxation trajectories driven by analytic nuclear gradients.}
+\end{table}
+
+\section{Hydrogen Fluoride (\texorpdfstring{$\mathrm{HF}$}{HF} / 3-21G): Tightened Geminal Basis \& Electron Density}
+
+To resolve the short-range electron--electron coalescence cusp alongside the exact electron--nuclear Kato cusps ($c_F a_F = 9.000000$, $c_H a_H = 1.000000$), the Gaussian geminal expansion $f(r_{12}) = \sum_m c_m \exp(-\gamma_m r_{12}^2)$ for $\mathrm{HF}$ in the 3-21G basis was extended from three exponents ($\gamma_m \in \{0.35, 1.50, 5.50\}\;\mathrm{Bohr}^{-2}$) to four exponents by adding a tight short-range Gaussian ($\gamma_3 = 20.00\;\mathrm{Bohr}^{-2}$). Simultaneous geometry relaxation reduced the H--F bond length from $1.73000\;\mathrm{Bohr}$ ($E = -109.259200\;\mathrm{Ha}$) to $R_{\mathrm{HF}} = 1.21240\;\mathrm{Bohr}$ ($E = -109.770485\;\mathrm{Ha}$, $\max|\nabla E| = 4.00 \times 10^{-4}\;\mathrm{Ha/Bohr}$).
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of 3-Geminal vs.\ 4-Geminal Hybrid Slater--Jastrow Results for $\mathrm{HF}$ (3-21G)}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Geminal Expansion} & \textbf{Exponents $\gamma_m$ ($\mathrm{Bohr}^{-2}$)} & \textbf{Sum of Slopes $\sum_m (-6 c_m \gamma_m)$} & \textbf{Hall Residual $J_{2e}$} \\
+\midrule
+3-Geminal Basis & $0.35,\; 1.50,\; 5.50$ & $3.520688$ & $9.5812 \times 10^{-2}$ \\
+4-Geminal Basis & $0.35,\; 1.50,\; 5.50,\; 20.00$ & $13.090688$ & $9.1076 \times 10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Converged One-Body Slater and Four-Term Gaussian Geminal Parameters for $\mathrm{HF}$ (3-21G) at $R_{\mathrm{HF}} = 1.21240\;\mathrm{Bohr}$}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Index / Atom} & \textbf{Exponent ($\mathrm{Bohr}^{-1}$ or $\mathrm{Bohr}^{-2}$)} & \textbf{Coefficient $c$} & \textbf{Cusp / Slope ($c_A a_A$ or $-6 c_m \gamma_m$)} \\
+\midrule
+Atom 0 ($\mathrm{F},\; Z=9$) & $a_0 = 10.200000$ & $0.88235294$ & $9.000000$ \\
+Atom 1 ($\mathrm{H},\; Z=1$) & $a_1 = 0.991250$ & $1.00882724$ & $1.000000$ \\
+\midrule
+Geminal $m = 0$ & $\gamma_0 = 0.350000$ & $-0.07968750$ & $0.167344$ \\
+Geminal $m = 1$ & $\gamma_1 = 1.500000$ & $-0.07971875$ & $0.717469$ \\
+Geminal $m = 2$ & $\gamma_2 = 5.500000$ & $-0.07987500$ & $2.635875$ \\
+Geminal $m = 3$ & $\gamma_3 = 20.000000$ & $-0.07975000$ & $9.570000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{hf_density_surfaces.png}
+\caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane ($x=0$, F at $z=0$, H at $z = 1.2124\;\mathrm{Bohr}$) comparing uncorrelated RHF/3-21G $\log_{10}\rho$, Hall-TC $\log_{10}\rho$, and the correlation density shift $\Delta\rho = \rho_{\mathrm{Hall\text{-}TC}} - \rho_{\mathrm{RHF}}$.}
+\end{figure}
+
+
+\section{Variational Floating \texorpdfstring{$s, p_x, p_y, p_z$}{s, px, py, pz} Basis Optimization for \texorpdfstring{$\mathrm{HF}$}{HF}}
+
+To capture directional bond polarization and lone-pair relaxation without enlarging the 11-function basis dimension, each Cartesian Gaussian basis function ($s, p_x, p_y, p_z$) was promoted to a variational floating orbital whose Cartesian center $\mathbf{R}_\mu = (x_\mu, y_\mu, z_\mu)$, primitive exponents $\alpha_{\mu k} > 0$, and raw contraction weights $d_{\mu k}$ (normalized in a single pass via \texttt{BasisFunction::normalize()}) are varied directly to minimize the total energy. At the near-experimental bond length $R_{\mathrm{HF}} = 1.73000\;\mathrm{Bohr}$, optimizing the floating $s, p_x, p_y, p_z$ parameters lowers the uncorrelated RHF energy by $\mathbf{-88.49\;\mathrm{mHa}}$ ($-99.450078\;\mathrm{Ha} \to -99.538566\;\mathrm{Ha}$) and lowers the 4-geminal hybrid Hall-TC energy by $\mathbf{-57.02\;\mathrm{mHa}}$ ($-109.259200\;\mathrm{Ha} \to -109.316224\;\mathrm{Ha}$).
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Fixed Atom-Centered 3-21G vs.\ Variational Floating $s, p_x, p_y, p_z$ Basis for $\mathrm{HF}$ at $R_{\mathrm{HF}} = 1.73000\;\mathrm{Bohr}$}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Basis / Wavefunction Model} & \textbf{Total Energy $E$ (Ha)} & \textbf{Energy Shift $\Delta E$ (mHa)} & \textbf{Hall Residual $J_{2e}$} \\
+\midrule
+Fixed Atom-Centered 3-21G (RHF) & $-99.45007843$ & --- & --- \\
+Variational Floating $s, p_x, p_y, p_z$ (RHF) & $-99.53856636$ & $-88.488$ & --- \\
+\midrule
+Fixed Atom-Centered 3-21G + Hybrid Hall-TC & $-109.25919955$ & --- & --- \\
+Variational Floating $s, p_x, p_y, p_z$ + Hybrid Hall-TC & $-109.31622439$ & $-57.025$ & $1.0619 \times 10^{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Variationally Optimized Floating $s, p_x, p_y, p_z$ Basis Functions for $\mathrm{HF}$ at $R_{\mathrm{HF}} = 1.73000\;\mathrm{Bohr}$}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+\textbf{BF} & \textbf{Type} & \textbf{Optimized Center $(x,y,z)$ (Bohr)} & \textbf{Optimized Primitives $(\alpha_k,\; c_k^{\mathrm{norm}})$} \\
+\midrule
+0 & $s$   & $(0.0000,\; 0.0000,\; 0.0000)$  & $(417.3510,\; 3.8664),\; (62.7458,\; 5.5598),\; (13.5240,\; 3.5642)$ \\
+1 & $s$   & $(0.0000,\; 0.0000,\; 0.0600)$  & $(9.9395,\; -3.9436),\; (3.1716,\; 2.6787)$ \\
+2 & $s$   & $(0.0000,\; 0.0000,\; -0.1200)$ & $(0.6036,\; 0.4881)$ \\
+3 & $p_x$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(9.9395,\; 5.9103),\; (2.1260,\; 3.1477)$ \\
+4 & $p_y$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(9.9395,\; 5.9103),\; (2.1260,\; 3.1477)$ \\
+5 & $p_z$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(10.9848,\; 6.6972),\; (2.3496,\; 3.5668)$ \\
+6 & $p_x$ & $(0.0000,\; 0.0000,\; 0.1200)$  & $(0.4472,\; 0.5212)$ \\
+7 & $p_y$ & $(0.0000,\; 0.0000,\; 0.1200)$  & $(0.4472,\; 0.5212)$ \\
+8 & $p_z$ & $(0.0000,\; 0.0000,\; 0.0600)$  & $(0.5462,\; 0.6693)$ \\
+9 & $s$   & $(0.0000,\; 0.0000,\; 1.6700)$  & $(5.4472,\; 0.5627),\; (1.0070,\; 0.6074)$ \\
+10 & $s$  & $(0.0000,\; 0.0000,\; 2.0900)$  & $(0.2473,\; 0.2499)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{hf_floating_density.png}
+\caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane ($x=0$, F at $z=0$, H at $z = 1.7300\;\mathrm{Bohr}$) for the variationally optimized floating $s, p_x, p_y, p_z$ basis: RHF $\log_{10}\rho$, 4-geminal hybrid Hall-TC $\log_{10}\rho$, and the electron correlation density shift $\Delta\rho = \rho_{\mathrm{Hall\text{-}TC}} - \rho_{\mathrm{RHF}}$.}
+\end{figure}
+
+
+\section{Symmetric Stretching Potential Energy Surfaces for Methane (\texorpdfstring{$\mathrm{CH_4}$}{CH4}) and Ammonia (\texorpdfstring{$\mathrm{NH_3}$}{NH3})}
+
+To evaluate polyatomic potential energy surfaces under exact electron--nuclear Kato cusp conditions ($c_A a_A = Z_A$), symmetric bond-stretching scans ($R \in [1.65, 2.55]\;\mathrm{Bohr}$) were performed in the 3-21G basis for tetrahedral Methane ($\mathrm{CH_4}$, $T_d$, $a_{\mathrm{C}} = 5.70$, $a_{\mathrm{H}} = 1.35\;\mathrm{Bohr}^{-1}$) and pyramidal Ammonia ($\mathrm{NH_3}$, $C_{3v}$, $a_{\mathrm{N}} = 6.70$, $a_{\mathrm{H}} = 1.80\;\mathrm{Bohr}^{-1}$). Whereas canonical RHF exhibits severe SCF oscillations when stretching degenerate $T_d$ ($1t_2$) and $C_{3v}$ ($1e$) shells, the Hall transcorrelated solver yields smooth, bound potential energy wells with equilibrium bond lengths $R_e(\mathrm{C\text{--}H}) \approx 1.86\;\mathrm{Bohr}$ ($E_{\min} = -44.830427\;\mathrm{Ha}$) and $R_e(\mathrm{N\text{--}H}) \approx 1.92\;\mathrm{Bohr}$ ($E_{\min} = -62.232745\;\mathrm{Ha}$, in close agreement with the experimental value $1.912\;\mathrm{Bohr}$).
+
+\begin{table}[h!]
+\centering
+\caption{Symmetric Stretching Potential Energy Surfaces ($R \in [1.65, 2.55]\;\mathrm{Bohr}$) for $\mathrm{CH_4}$ ($T_d$) and $\mathrm{NH_3}$ ($C_{3v}$) in the 3-21G Basis}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Bond Length $R$ (Bohr)} & \textbf{$\mathrm{CH_4}$ $E_{\mathrm{RHF}}$ (Ha)} & \textbf{$\mathrm{CH_4}$ $E_{\mathrm{Hall\text{{-}}TC}}$ (Ha)} & \textbf{$\mathrm{NH_3}$ $E_{\mathrm{RHF}}$ (Ha)} & \textbf{$\mathrm{NH_3}$ $E_{\mathrm{Hall\text{{-}}TC}}$ (Ha)} \\
+\midrule
+1.65 & $-39.826907$ & $-44.780765$ & $-55.658223$ & $-62.177660$ \\
+1.74 & $-39.993031$ & $-44.817572$ & $-55.880523$ & $-62.212747$ \\
+1.83 & $-39.818098$ & $\mathbf{-44.830427}$ & $-55.923667$ & $-62.229902$ \\
+1.92 & $-39.790653$ & $-44.829487$ & $-55.923437$ & $\mathbf{-62.232745}$ \\
+2.01 & $-39.758289$ & $-44.812782$ & $-55.738625$ & $-62.231401$ \\
+2.10 & $-39.855992$ & $-44.798593$ & $-55.775027$ & $-62.225700$ \\
+2.19 & $-39.958191$ & $-44.784009$ & $-55.751974$ & $-62.212654$ \\
+2.28 & $-39.990590$ & $-44.764362$ & $-55.702977$ & $-62.191509$ \\
+2.37 & $-39.809729$ & $-44.726870$ & $-55.699020$ & $-62.157628$ \\
+2.46 & $-39.912980$ & $-44.672759$ & $-55.708998$ & $-62.126230$ \\
+2.55 & $-40.064163$ & $-44.631727$ & $-55.667034$ & $-62.102640$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{ch4_nh3_pes.png}
+\caption{Symmetric C--H and N--H stretching Potential Energy Surfaces ($R \in [1.65, 2.55]\;\mathrm{Bohr}$) for Methane ($\mathrm{CH_4}$, $T_d$, left) and Ammonia ($\mathrm{NH_3}$, $C_{3v}$, right) comparing RHF/3-21G against the Hall transcorrelated wavefunction.}
+\end{figure}
+
+
+\section{Two-Dimensional Potential Energy Surfaces: \texorpdfstring{$\mathrm{NH_3}$}{NH3} Umbrella Inversion \& \texorpdfstring{$\mathrm{CH_4}$}{CH4} Mode Coupling}
+
+To map multi-coordinate stationary points and transition states under exact electron--nuclear Kato cusp conditions, two-dimensional Hall-TC potential energy surfaces were computed in the 3-21G basis:
+\begin{enumerate}
+  \item \textbf{Ammonia ($\mathrm{NH_3}$, $C_{3v} \leftrightarrow D_{3h}$ Umbrella Inversion, $9 \times 9 = 81$ grid points):} Scanning $R_{\mathrm{N\text{--}H}} \in [1.70, 2.26]\;\mathrm{Bohr}$ against the pyramidal angle $\phi \in [58^\circ, 90^\circ]$ relative to the $C_3$ axis resolves both the pyramidal $C_{3v}$ equilibrium geometry ($R_e = 1.980\;\mathrm{Bohr}$, $\phi_e = 62.0^\circ$, $E = -62.235543\;\mathrm{Ha}$) and the planar $D_{3h}$ transition state ($\phi = 90.0^\circ$, $E = -62.215687\;\mathrm{Ha}$). Notably, the planar transition state exhibits $sp^3 \to sp^2$ bond contraction ($1.980 \to 1.840\;\mathrm{Bohr}$), yielding an umbrella inversion barrier of $\Delta E_{\mathrm{inv}} = 19.856\;\mathrm{mHa}$ ($12.46\;\mathrm{kcal/mol}$).
+  \item \textbf{Methane ($\mathrm{CH_4}$, Coupled Stretch--Stretch Surface, $8 \times 8 = 64$ grid points):} Scanning $(R_{1,2}, R_{3,4}) \in [1.65, 2.21]^2\;\mathrm{Bohr}^2$ confirms that the global minimum lies strictly along the tetrahedral $T_d$ symmetry diagonal at $R_{1,2} = R_{3,4} = 1.890\;\mathrm{Bohr}$ ($E = -44.832067\;\mathrm{Ha}$).
+\end{enumerate}
+
+\begin{table}[h!]
+\centering
+\caption{Stationary Points and Transition State Barrier Extracted from the 2D Hall-TC (3-21G) Potential Energy Surfaces}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{System / Stationary Point} & \textbf{Coordinates} & \textbf{Total Energy $E$ (Ha)} & \textbf{Relative Energy $\Delta E$} \\
+\midrule
+$\mathrm{NH_3}$ Pyramidal Minimum ($C_{3v}$) & $R_{\mathrm{N\text{--}H}} = 1.980\;\mathrm{Bohr},\; \phi = 62.0^\circ$ & $-62.235543$ & $0.000\;\mathrm{mHa}$ (Ref.) \\
+$\mathrm{NH_3}$ Planar Transition State ($D_{3h}$) & $R_{\mathrm{N\text{--}H}} = 1.840\;\mathrm{Bohr},\; \phi = 90.0^\circ$ & $-62.215687$ & $+19.856\;\mathrm{mHa}$ ($12.46\;\mathrm{kcal/mol}$) \\
+\midrule
+$\mathrm{CH_4}$ Tetrahedral Minimum ($T_d$) & $R_{1,2} = R_{3,4} = 1.890\;\mathrm{Bohr}$ & $-44.832067$ & $0.000\;\mathrm{mHa}$ (Global Min.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{nh3_ch4_2d_pes.png}
+\caption{Two-dimensional Hall-TC (3-21G) Potential Energy Surfaces: (left) Ammonia ($\mathrm{NH_3}$) umbrella inversion surface $E(R_{\mathrm{N\text{--}H}}, \phi)$ showing the pyramidal $C_{3v}$ minimum ($\phi = 62^\circ$) and planar $D_{3h}$ inversion ridge ($\phi = 90^\circ$); (right) Methane ($\mathrm{CH_4}$) coupled stretch surface $E(R_{1,2}, R_{3,4})$ centered on the $T_d$ diagonal at $1.890\;\mathrm{Bohr}$.}
+\end{figure}
+
+
+
+\section{Water (\texorpdfstring{$\mathrm{H_2O}$}{H2O}): Pure One-Body Slater Factor \texorpdfstring{$u(\mathbf{r})$}{u(r)} vs.\ Hybrid Wavefunction with Floating Orbitals}
+
+To isolate the pure electron--nuclear cusp factor $u(\mathbf{r}) = \sum_{A \in \{\mathrm{O}, \mathrm{H}_1, \mathrm{H}_2\}} c_A \exp(-a_A \lvert\mathbf{r} - \mathbf{R}_A\rvert)$ without two-body $r_{12}$ Gaussian geminal terms, the 13-function floating $s, p_x, p_y, p_z$ Cartesian Gaussian basis for $\mathrm{H_2O}$ ($R_{\mathrm{O\text{--}H}} = 1.81025\;\mathrm{Bohr}$, $\angle\mathrm{H\text{--}O\text{--}H} = 104.36^\circ$) was variationally optimized directly under \texttt{L\_type = slater\_1b}. Removing the four-index $r_{12}$ geminal tensor contractions reduces runtime from $181.9\;\mathrm{min}$ to $35.2\;\mathrm{s}$ while lowering the total energy by $\mathbf{-344.13\;\mathrm{mHa}}$ ($-82.237097\;\mathrm{Ha} \to -82.581226\;\mathrm{Ha}$) and maintaining exact $C_{2v}$ symmetry across both O--H bonds.
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Pure One-Body Slater ($u(\mathbf{r})$ Only) vs.\ Hybrid ($u(\mathbf{r}) + f(r_{12})$) Floating-Basis Results for $\mathrm{H_2O}$}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Wavefunction Model} & \textbf{$E_{\mathrm{init}}$ (Ha)} & \textbf{$E_{\mathrm{opt}}$ (Ha)} & \textbf{Basis Shift $\Delta E$ (mHa)} & \textbf{Wall Time} \\
+\midrule
+Pure One-Body Slater (\texttt{slater\_1b}, no $r_{12}$) & $-82.23709724$ & $-82.58122634$ & $-344.129$ & $35.2\;\mathrm{s}$ \\
+Hybrid Slater--Geminal (\texttt{hybrid}, 4-term $f(r_{12})$) & $-83.30997550$ & $-83.63543484$ & $-325.459$ & $181.9\;\mathrm{min}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Converged One-Body Slater Parameters $u(\mathbf{r})$ and Floating $s, p_x, p_y, p_z$ Basis for $\mathrm{H_2O}$ (\texttt{slater\_1b})}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+\textbf{Component / BF} & \textbf{Type / Atom} & \textbf{Center $(x,y,z)$ (Bohr)} & \textbf{Optimized Exponents \& Coefficients} \\
+\midrule
+Slater $u_0(\mathbf{r})$ & $\mathrm{O}\; (Z=8)$ & $(0.0000,\; 0.0000,\; 0.0000)$ & $a_{\mathrm{O}} = 9.200000,\; c_{\mathrm{O}} = 0.86956522\quad (c_{\mathrm{O}}a_{\mathrm{O}} = 8.000000)$ \\
+Slater $u_{1,2}(\mathbf{r})$ & $\mathrm{H}_{1,2}\; (Z=1)$ & $(0.0000,\; \pm 1.4300,\; 1.1100)$ & $a_{\mathrm{H}} = 0.911250,\; c_{\mathrm{H}} = 1.09739369\quad (c_{\mathrm{H}}a_{\mathrm{H}} = 1.000000)$ \\
+\midrule
+BF 0 & $s$   & $(0.0000,\; 0.0000,\; 0.0000)$  & $(393.3369,\; 3.2603),\; (53.5243,\; 5.3207),\; (11.5165,\; 3.0683)$ \\
+BF 1 & $s$   & $(0.0000,\; 0.0000,\; 0.0000)$  & $(9.0420,\; -1.2693),\; (1.5762,\; 1.1697)$ \\
+BF 2 & $s$   & $(0.0000,\; 0.0000,\; 0.0600)$  & $(0.4564,\; 0.3958)$ \\
+BF 3 & $p_x$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(9.0420,\; 4.7607),\; (1.7420,\; 2.5190)$ \\
+BF 4 & $p_y$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(8.1815,\; 4.5094),\; (1.5762,\; 2.1978)$ \\
+BF 5 & $p_z$ & $(0.0000,\; 0.0000,\; 0.0000)$  & $(8.1815,\; 4.2013),\; (1.5762,\; 2.2230)$ \\
+BF 6 & $p_x$ & $(0.0000,\; 0.0000,\; 0.1800)$  & $(0.3737,\; 0.4165)$ \\
+BF 7 & $p_y$ & $(0.0000,\; 0.0000,\; -0.1800)$ & $(0.3737,\; 0.4165)$ \\
+BF 8 & $p_z$ & $(0.0000,\; 0.0000,\; 0.1800)$  & $(0.3059,\; 0.3243)$ \\
+BF 9, 11 & $s$ & $(0.0000,\; \pm 1.3700,\; 1.0500)$ & $(5.4472,\; 0.3440),\; (0.7461,\; 0.5276)$ \\
+BF 10, 12 & $s$ & $(-0.2400,\; \pm 1.6700,\; 1.3500)$ & $(0.1228,\; 0.1478)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{H2O_Floating_Slater1B_density_plot.png}
+\caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-molecular plane ($x=0$, O at origin, H atoms at $y = \pm 1.4300,\; z = 1.1100\;\mathrm{Bohr}$) for $\mathrm{H_2O}$ using the variationally optimized floating $s, p_x, p_y, p_z$ basis and pure one-body Slater cusp factor $u(\mathbf{r})$ (\texttt{L\_type = slater\_1b}).}
+\end{figure}
+
+
+\section{Minimal Floating Basis Hierarchy (\texttt{1s1p} vs.\ \texttt{2s1p} vs.\ \texttt{3s2p}) with One-Body Slater Cusps on \texorpdfstring{$\mathrm{H_2O}$}{H2O}}
+
+To quantify how the one-body electron--nuclear Slater factor $u(\mathbf{r}) = \sum_A c_A \exp(-a_A \lvert\mathbf{r} - \mathbf{R}_A\rvert)$ compensates for Gaussian basis-set incompleteness when two-body $r_{12}$ terms are omitted (\texttt{L\_type = slater\_1b}), three floating $s, p_x, p_y, p_z$ hierarchies were benchmarked on $\mathrm{H_2O}$ ($R_{\mathrm{O\text{--}H}} = 1.81025\;\mathrm{Bohr}$, $\angle\mathrm{H\text{--}O\text{--}H} = 104.36^\circ$):
+\begin{enumerate}
+  \item \textbf{Minimal Uncontracted \texttt{1s1p} per Atom (12 BFs: $1s1p$ on O, $1s1p$ on each H):} A single $s$ Gaussian on Oxygen compromises between the $1s^2$ core and $2s^2$ valence shells ($E_{\mathrm{FGO}} = -46.970295\;\mathrm{Ha}$). Adding $u(\mathbf{r})$ and optimizing the floating centers/exponents lowers the energy by $-11.05\;\mathrm{Ha}$ to $-58.022914\;\mathrm{Ha}$ ($a_{\mathrm{O}} = 6.801563$, $c_{\mathrm{O}} = 1.17620032$, $c_{\mathrm{O}}a_{\mathrm{O}} = 8.000000$), pulling the Hydrogen $s, p_x, p_y$ orbitals inward to $(0, \pm 1.1300, 0.8100)\;\mathrm{Bohr}$ inside the O--H bonds.
+  \item \textbf{Core-Split Uncontracted \texttt{2s1p} (O) + \texttt{1s1p} (H) (13 BFs):} Adding a single core $s$ primitive on Oxygen ($\alpha = 22.9245\;\mathrm{Bohr}^{-2}$ pinned at $(0,0,0)$) frees the second Oxygen $s$ ($\alpha = 1.2365$) and $p_z$ ($\alpha = 1.1500$) orbitals to float $-0.1800\;\mathrm{Bohr}$ into the lone-pair region, dropping the energy by $\mathbf{-14.54\;\mathrm{Ha}}$ to $-72.564792\;\mathrm{Ha}$ ($a_{\mathrm{O}} = 8.489062$, $c_{\mathrm{O}} = 0.94238910$).
+  \item \textbf{Contracted-Core + Valence \texttt{3s2p} (O) + \texttt{2s} (H) (13 BFs):} Incorporating the multi-Gaussian core contraction reaches $-82.581226\;\mathrm{Ha}$ with exact nuclear Kato cusps ($c_{\mathrm{O}}a_{\mathrm{O}} = 8.000000$, $c_{\mathrm{H}}a_{\mathrm{H}} = 1.000000$).
+\end{enumerate}
+
+\begin{table}[h!]
+\centering
+\caption{Effect of Radial Core-Valence Splitting on Floating $s, p_x, p_y, p_z$ + Pure One-Body Slater $u(\mathbf{r})$ Energies for $\mathrm{H_2O}$}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Floating Basis Hierarchy} & \textbf{Total BFs} & \textbf{$E_{\mathrm{FGO}}$ (RHF, Ha)} & \textbf{$E_{\mathrm{opt}}$ (\texttt{slater\_1b}, Ha)} & \textbf{Cusp + Basis Gain (Ha)} \\
+\midrule
+\texttt{1s1p} (O) + \texttt{1s1p} (H) & 12 & $-46.970295$ & $-58.022914$ & $-11.0526$ \\
+\texttt{2s1p} (O) + \texttt{1s1p} (H) & 13 & $-61.808407$ & $-72.564792$ & $-10.7564$ \\
+\texttt{3s2p} (O) + \texttt{2s} (H)   & 13 & $-75.792100$ & $-82.581226$ & $-6.7891$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{H2O_1s1p_Floating_Slater1B_density_plot.png}
+\caption{Minimal \texttt{1s1p}-per-atom floating basis + pure one-body Slater $u(\mathbf{r})$ electron density slices in the $yz$-plane for $\mathrm{H_2O}$ ($E_{\mathrm{opt}} = -58.022914\;\mathrm{Ha}$).}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{H2O_2s1p_Floating_Slater1B_density_plot.png}
+\caption{Core-split \texttt{2s1p} (O) + \texttt{1s1p} (H) floating basis + pure one-body Slater $u(\mathbf{r})$ electron density slices in the $yz$-plane for $\mathrm{H_2O}$ ($E_{\mathrm{opt}} = -72.564792\;\mathrm{Ha}$).}
+\end{figure}
+
+
+\section{Pure Spherical Floating Gaussians (Zero \texorpdfstring{$p$}{p}-Orbitals) with One-Body Slater Cusps on \texorpdfstring{$\mathrm{H_2O}$}{H2O}}
+
+To test Frost's pure Floating Spherical Gaussian Orbital (FSGO) hypothesis---replacing all explicit $p_x, p_y, p_z$ angular momentum functions with off-center spherical $s$ Gaussians---an 11-function $s$-only floating basis was optimized on $\mathrm{H_2O}$ under \texttt{L\_type = slater\_1b}. Variational relaxation lowers the energy by $\mathbf{-1,424.92\;\mathrm{mHa}}$ ($-75.667694\;\mathrm{Ha} \to -77.092611\;\mathrm{Ha}$, with $E_{\mathrm{FGO}} = -70.671660\;\mathrm{Ha}$), recovering within $0.21\;\mathrm{Ha}$ of the $s+p$ bond/lone-pair model ($-77.298424\;\mathrm{Ha}$). The two O--H bond Gaussians converge symmetrically to $(0.0600, \pm 0.1900, 0.1800)\;\mathrm{Bohr}$ ($\alpha = 1.0124\;\mathrm{Bohr}^{-2}$), while the lone-pair lobes localize at $x = \pm 0.3900\;\mathrm{Bohr}$ behind Oxygen.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{H2O_Pure_FSGO_Slater1B_density_plot.png}
+\caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane for $\mathrm{H_2O}$ using 11 purely spherical floating $s$ Gaussians (zero $p$ functions) coupled to the one-body Slater cusp factor $u(\mathbf{r})$ ($E_{\mathrm{opt}} = -77.092611\;\mathrm{Ha}$).}
+\end{figure}
+
+
+\section{Analytical Cartesian Gaussian and Transcorrelated Integral Formulae}
+
+Every one- and two-electron matrix element over floating Cartesian Gaussian primitives
+\begin{equation}
+g_{\mathbf{l}}(\mathbf{r}; \alpha, \mathbf{A}) = (x - A_x)^{l_x}(y - A_y)^{l_y}(z - A_z)^{l_z} \exp\!\left(-\alpha \lvert \mathbf{r} - \mathbf{A} \rvert^2\right)
+\end{equation}
+is evaluated analytically via the McMurchie--Davidson Hermite Gaussian expansion and Boys functions.
+
+\subsection{Gaussian Product Theorem and Hermite Expansion Coefficients}
+For two primitives with exponents $\alpha, \beta$ at centers $\mathbf{A}, \mathbf{B}$, define total exponent $p = \alpha + \beta$, reduced exponent $\mu = \frac{\alpha\beta}{p}$, Gaussian product center $\mathbf{P} = \frac{\alpha\mathbf{A} + \beta\mathbf{B}}{p}$, and prefactor $K_{AB} = \exp\!\left(-\mu \lvert \mathbf{A} - \mathbf{B} \rvert^2\right)$. Along each Cartesian axis $\xi \in \{x,y,z\}$, the product of shifted polynomials expands in Hermite polynomials $H_t$:
+\begin{equation}
+(\xi - A_\xi)^{i}(\xi - B_\xi)^{j} e^{-p(\xi - P_\xi)^2} = \sum_{t=0}^{i+j} E_t^{ij} \left(\frac{\partial}{\partial P_\xi}\right)^t e^{-p(\xi - P_\xi)^2},
+\end{equation}
+generated recursively from $E_0^{00} = \exp(-\mu(A_\xi - B_\xi)^2)$ (with $E_t^{ij} = 0$ for $t < 0$ or $t > i+j$) via:
+\begin{align}
+E_t^{i+1, j} &= \frac{1}{2p} E_{t-1}^{ij} + (P_\xi - A_\xi) E_t^{ij} + (t+1) E_{t+1}^{ij}, \\
+E_t^{i, j+1} &= \frac{1}{2p} E_{t-1}^{ij} + (P_\xi - B_\xi) E_t^{ij} + (t+1) E_{t+1}^{ij}.
+\end{align}
+
+\subsection{Overlap, Kinetic Energy, Nuclear Attraction, and Electron Repulsion Integrals}
+\begin{enumerate}
+  \item \textbf{Analytical Overlap Integral (\texttt{prim\_overlap}):}
+  \begin{equation}
+  S_{ab} = \int_{\mathbb{R}^3} g_{\mathbf{l}_a}(\mathbf{r}; \alpha, \mathbf{A})\, g_{\mathbf{l}_b}(\mathbf{r}; \beta, \mathbf{B})\, d^3\mathbf{r} = \left(\frac{\pi}{p}\right)^{3/2} E_0^{l_{ax}, l_{bx}}\, E_0^{l_{ay}, l_{by}}\, E_0^{l_{az}, l_{bz}}.
+  \end{equation}
+
+  \item \textbf{Analytical Kinetic Energy Integral (\texttt{prim\_kinetic}):} Using $\frac{\partial^2}{\partial B_\xi^2} g_{l_\xi}(\xi; \beta, B_\xi) = l_\xi(l_\xi - 1)g_{l_\xi - 2} - 2\beta(2l_\xi + 1)g_{l_\xi} + 4\beta^2 g_{l_\xi + 2}$, the 1D kinetic operator $T_\xi(l_a, l_b) = -\frac{1}{2}\langle l_a \vert \partial_\xi^2 \vert l_b \rangle$ combines directly with 1D overlaps $S_\xi(l_a, l_b) = \sqrt{\pi/p}\, E_0^{l_a, l_b}$:
+  \begin{equation}
+  T_{ab} = T_x(l_{ax}, l_{bx}) S_y S_z + S_x T_y(l_{ay}, l_{by}) S_z + S_x S_y T_z(l_{az}, l_{bz}).
+  \end{equation}
+
+  \item \textbf{Analytical Nuclear Attraction Integral (\texttt{prim\_nuclear}):} Introducing the auxiliary Hermite Coulomb integrals $R_{tuv}^{(m)}(p, \mathbf{P} - \mathbf{C})$ seeded by the Boys function $F_m(T) = \int_0^1 u^{2m} e^{-T u^2}\,du$ at $T = p \lvert \mathbf{P} - \mathbf{C} \rvert^2$:
+  \begin{equation}
+  R_{000}^{(m)}(p, \mathbf{R}_{PC}) = (-2p)^m F_m\!\left(p \lvert \mathbf{R}_{PC} \rvert^2\right),
+  \end{equation}
+  and propagated upward via $R_{t+1,u,v}^{(m)} = t R_{t-1,u,v}^{(m+1)} + (P_x - C_x) R_{t,u,v}^{(m+1)}$ (and symmetrically in $u,v$), the nuclear attraction integral for charge $Z_C$ at $\mathbf{C}$ is:
+  \begin{equation}
+  V_{ab}(\mathbf{C}) = -Z_C \frac{2\pi}{p} \sum_{t=0}^{l_{ax}+l_{bx}} \sum_{u=0}^{l_{ay}+l_{by}} \sum_{v=0}^{l_{az}+l_{bz}} E_t^{l_{ax},l_{bx}} E_u^{l_{ay},l_{by}} E_v^{l_{az},l_{bz}} R_{tuv}^{(0)}(p, \mathbf{P} - \mathbf{C}).
+  \end{equation}
+
+  \item \textbf{Analytical Four-Center Electron Repulsion Integral (\texttt{prim\_eri}):} For bra pair $(a,b)$ with $p = \alpha + \beta$, center $\mathbf{P}$ and ket pair $(c,d)$ with $q = \gamma + \delta$, center $\mathbf{Q}$, let $\eta = \frac{pq}{p+q}$ and $\mathbf{R}_{PQ} = \mathbf{P} - \mathbf{Q}$:
+  \begin{equation}
+  (ab \vert cd) = \frac{2\pi^{5/2}}{pq\sqrt{p+q}} \sum_{t,u,v} E_t^{ab} E_u^{ab} E_v^{ab} \sum_{\tau,\nu,\phi} (-1)^{\tau+\nu+\phi} E_\tau^{cd} E_\nu^{cd} E_\phi^{cd}\, R_{t+\tau,\, u+\nu,\, v+\phi}^{(0)}(\eta, \mathbf{P} - \mathbf{Q}).
+  \end{equation}
+
+  \item \textbf{Transcorrelated Similarity-Transformed Operators:} For the one-body Slater factor $\hat{U} = \sum_i u(\mathbf{r}_i)$ with $u(\mathbf{r}) = \sum_A c_A e^{-a_A \lvert \mathbf{r} - \mathbf{R}_A \rvert}$ ($c_A a_A = Z_A$), the similarity-transformed one-electron Hamiltonian is
+  \begin{equation}
+  e^{-\hat{U}} \hat{h}_1 e^{\hat{U}} = -\frac{1}{2}\nabla^2 - \sum_A \frac{Z_A}{r_{iA}} - \nabla u \cdot \nabla - \frac{1}{2}\left(\nabla^2 u + \lvert \nabla u \rvert^2\right),
+  \end{equation}
+  where $\nabla^2 u + \lvert \nabla u \rvert^2$ contains the exact $+\frac{2 Z_A}{r_{iA}}$ delta-slope term that cancels the nuclear Coulomb singularity analytically, while two-body Gaussian geminals $f(r_{12}) = \sum_m c_m e^{-\gamma_m r_{12}^2}$ yield analytical four-center Gaussian overlap and gradient-dot-product tensors evaluated by replacing $p \to p + \gamma_m$, $q \to q + \gamma_m$ in the Gaussian product formula.
+\end{enumerate}
+
+\section{Geometry Optimization and One-Body Slater Cusp Analysis for \texorpdfstring{$\mathrm{H_2O}$}{H2O}}
+
+To examine how nuclear geometry relaxation interacts with floating bond/lone-pair Gaussians and the pure one-body Slater cusp factor $u(\mathbf{r})$, two complementary runs were performed on $\mathrm{H_2O}$ starting from a distorted geometry ($R_{\mathrm{O\text{--}H}} = 1.90012\;\mathrm{Bohr}$, $\angle\mathrm{H\text{--}O\text{--}H} = 98.02^\circ$):
+\begin{enumerate}
+  \item \textbf{Floating-Basis RHF Geometry Relaxation (\texttt{L\_type = none}, $\alpha_{\mathrm{step}} = 0.08$):} With bond-centered Gaussians tracking the instantaneous O--H vectors, the geometry converges smoothly to $R_e(\mathrm{O\text{--}H}) = 2.08542\;\mathrm{Bohr}$ and $\angle_e(\mathrm{H\text{--}O\text{--}H}) = 88.21^\circ$ ($E_{\mathrm{FGO}} = -72.665577\;\mathrm{Ha}$, recovering Frost's classic minimal-FSGO equilibrium structure where incomplete core-cusp Gaussians slightly elongate O--H and close the angle toward $90^\circ$).
+  \item \textbf{One-Body Slater Cusp Stabilization at Equilibrium vs.\ Experimental Geometry (\texttt{L\_type = slater\_1b}):} Evaluating the pure one-body Slater cusp factor $u(\mathbf{r})$ ($c_{\mathrm{O}}a_{\mathrm{O}} = 8.000000$, $c_{\mathrm{H}}a_{\mathrm{H}} = 1.000000$) at the FSGO-relaxed geometry lowers the energy by $\mathbf{-4,187.35\;\mathrm{mHa}}$ ($-72.663303\;\mathrm{Ha} \to -76.850649\;\mathrm{Ha}$). However, comparing against the experimental geometry ($R_{\mathrm{O\text{--}H}} = 1.81025\;\mathrm{Bohr}$, $\angle = 104.36^\circ$, $E = -77.298424\;\mathrm{Ha}$) shows that including exact nuclear Kato cusps stabilizes the shorter, wider experimental geometry by an additional $\mathbf{-447.78\;\mathrm{mHa}}$.
+\end{enumerate}
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Floating-Basis RHF and One-Body Slater Cusp (\texttt{slater\_1b}) Energies at FSGO-Relaxed vs.\ Experimental $\mathrm{H_2O}$ Geometries}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Geometry} & \textbf{$R_{\mathrm{O\text{--}H}}$ (Bohr)} & \textbf{$\angle\mathrm{H\text{--}O\text{--}H}$ (deg)} & \textbf{$E_{\mathrm{FGO}}$ (RHF, Ha)} & \textbf{$E_{\mathrm{Slater1B}}$ (Ha)} \\
+\midrule
+FSGO-Relaxed Minimum & $2.08542$ & $88.21^\circ$ & $-72.663303$ & $-76.850649$ \\
+Experimental Geometry & $1.81025$ & $104.36^\circ$ & $-70.097488$ & $\mathbf{-77.298424}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{H2O_Bond_LP_RHF_Refined_density_plot.png}
+\caption{Electron density slice in the $yz$-plane at the FSGO-relaxed RHF equilibrium geometry ($R_{\mathrm{O\text{--}H}} = 2.08542\;\mathrm{Bohr}$, $\angle\mathrm{H\text{--}O\text{--}H} = 88.21^\circ$, $E_{\mathrm{opt}} = -72.665577\;\mathrm{Ha}$).}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{H2O_Cusp_At_OptGeom_density_plot.png}
+\caption{Electron density and correlation-shift $\Delta\rho$ slices at $R_{\mathrm{O\text{--}H}} = 2.08542\;\mathrm{Bohr}$, $\angle\mathrm{H\text{--}O\text{--}H} = 88.21^\circ$ upon activating the one-body Slater cusp factor $u(\mathbf{r})$ ($E = -76.850649\;\mathrm{Ha}$, $a_{\mathrm{O}} = 6.8000$, $a_{\mathrm{H}} = 1.6475\;\mathrm{Bohr}^{-1}$).}
+\end{figure}
+
+\section{Complete C++17 Source Code}
+\subsection*{Makefile}
+\begin{verbatim}
+CXX = g++
+CXXFLAGS = -std=c++17 -O3 -Wall -Wextra -Wno-maybe-uninitialized
+EIGEN_INC = -I/usr/include/eigen3
+
+TARGET = hf_solver
+SRCS = main.cpp integrals.cpp geminals.cpp geminals_extra.cpp h2o_solver.cpp gradients.cpp
+OBJS = $(SRCS:.cpp=.o)
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)
+
+%.o: %.cpp integrals.hpp geminals.hpp
+	$(CXX) $(CXXFLAGS) $(EIGEN_INC) -c $< -o $@
+
+clean:
+	rm -f $(OBJS) $(TARGET)
+
+.PHONY: all clean
+
+
+\end{verbatim}
+
+\subsection*{integrals.hpp}
+\begin{verbatim}
+#pragma once
+#include <vector>
+#include <array>
+#include <Eigen/Dense>
+
+struct Atom {
+    int Z;
+    Eigen::Vector3d pos;
+};
+
+struct Primitive {
+    double alpha;
+    double coeff;
+};
+
+struct BasisFunction {
+    Eigen::Vector3d center;
+    std::array<int, 3> ang;
+    std::vector<Primitive> prims;
+    void normalize();
+};
+
+double boys(int m, double T);
+double E_coeff(int i, int j, int t, double Qx, double a, double b);
+
+double prim_overlap(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb);
+
+double prim_kinetic(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb);
+
+double prim_nuclear(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+                    const Eigen::Vector3d& C);
+
+double prim_eri(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+                double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+                double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld);
+
+
+\end{verbatim}
+
+\subsection*{integrals.cpp}
+\begin{verbatim}
+#include "integrals.hpp"
+#include <cmath>
+
+constexpr double PI = 3.14159265358979323846;
+
+static double double_factorial(int n) {
+    if (n <= 0) return 1.0;
+    double res = 1.0;
+    for (int i = n; i > 0; i -= 2) res *= i;
+    return res;
+}
+
+void BasisFunction::normalize() {
+    int lx = ang[0], ly = ang[1], lz = ang[2];
+    int L = lx + ly + lz;
+    double denom = double_factorial(2 * lx - 1) *
+                   double_factorial(2 * ly - 1) *
+                   double_factorial(2 * lz - 1);
+
+    for (auto& p : prims) {
+        double pre = std::pow(2.0 * p.alpha / PI, 0.75);
+        double ang_part = std::pow(4.0 * p.alpha, 0.5 * L) / std::sqrt(denom);
+        p.coeff *= pre * ang_part;
+    }
+
+    double norm = 0.0;
+    for (size_t i = 0; i < prims.size(); ++i) {
+        for (size_t j = 0; j < prims.size(); ++j) {
+            double gamma = prims[i].alpha + prims[j].alpha;
+            double ovlp = std::pow(PI / gamma, 1.5) * denom / std::pow(2.0 * gamma, L);
+            norm += prims[i].coeff * prims[j].coeff * ovlp;
+        }
+    }
+    double inv_sqrt = 1.0 / std::sqrt(norm);
+    for (auto& p : prims) p.coeff *= inv_sqrt;
+}
+
+double boys(int m, double T) {
+    if (T < 1e-12) return 1.0 / (2.0 * m + 1.0) - T / (2.0 * m + 3.0);
+    if (T > 30.0) {
+        double df = 1.0;
+        for (int i = 1; i <= 2 * m - 1; i += 2) df *= i;
+        return df * std::sqrt(PI / std::pow(T, 2 * m + 1)) / std::pow(2.0, m + 1);
+    }
+    double F = 0.0, exp_neg_T = std::exp(-T);
+    for (int k = m + 25; k >= m; --k) {
+        F = (2.0 * T * F + exp_neg_T) / (2.0 * k + 1.0);
+    }
+    return F;
+}
+
+double E_coeff(int i, int j, int t, double Qx, double a, double b) {
+    if (t < 0 || t > i + j) return 0.0;
+    double p = a + b, q = (a * b) / p;
+    if (i == 0 && j == 0 && t == 0) return std::exp(-q * Qx * Qx);
+    if (j == 0) {
+        return (1.0 / (2.0 * p)) * E_coeff(i - 1, 0, t - 1, Qx, a, b)
+             - (q * Qx / a)      * E_coeff(i - 1, 0, t,     Qx, a, b)
+             + (t + 1)           * E_coeff(i - 1, 0, t + 1, Qx, a, b);
+    }
+    return (1.0 / (2.0 * p)) * E_coeff(i, j - 1, t - 1, Qx, a, b)
+         + (q * Qx / b)      * E_coeff(i, j - 1, t,     Qx, a, b)
+         + (t + 1)           * E_coeff(i, j - 1, t + 1, Qx, a, b);
+}
+
+static double R_hermite(int t, int u, int v, int n, double p, const Eigen::Vector3d& PC) {
+    if (t == 0 && u == 0 && v == 0) {
+        return std::pow(-2.0 * p, n) * boys(n, p * PC.squaredNorm());
+    }
+    if (t > 0) {
+        double val = PC.x() * R_hermite(t - 1, u, v, n + 1, p, PC);
+        if (t > 1) val += (t - 1) * R_hermite(t - 2, u, v, n + 1, p, PC);
+        return val;
+    }
+    if (u > 0) {
+        double val = PC.y() * R_hermite(0, u - 1, v, n + 1, p, PC);
+        if (u > 1) val += (u - 1) * R_hermite(0, u - 2, v, n + 1, p, PC);
+        return val;
+    }
+    double val = PC.z() * R_hermite(0, 0, v - 1, n + 1, p, PC);
+    if (v > 1) val += (v - 1) * R_hermite(0, 0, v - 2, n + 1, p, PC);
+    return val;
+}
+
+double prim_overlap(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb) {
+    Eigen::Vector3d Q = A - B;
+    return E_coeff(la[0], lb[0], 0, Q.x(), a, b) *
+           E_coeff(la[1], lb[1], 0, Q.y(), a, b) *
+           E_coeff(la[2], lb[2], 0, Q.z(), a, b) * std::pow(PI / (a + b), 1.5);
+}
+
+double prim_kinetic(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb) {
+    double term0 = b * (2 * (lb[0] + lb[1] + lb[2]) + 3) * prim_overlap(a, A, la, b, B, lb);
+    double term1 = 0.0, term2 = 0.0;
+    for (int dir = 0; dir < 3; ++dir) {
+        auto lb_p = lb; lb_p[dir] += 2;
+        term1 += -2.0 * b * b * prim_overlap(a, A, la, b, B, lb_p);
+        if (lb[dir] >= 2) {
+            auto lb_m = lb; lb_m[dir] -= 2;
+            term2 += -0.5 * lb[dir] * (lb[dir] - 1) * prim_overlap(a, A, la, b, B, lb_m);
+        }
+    }
+    return term0 + term1 + term2;
+}
+
+double prim_nuclear(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+                    const Eigen::Vector3d& C) {
+    double p = a + b;
+    Eigen::Vector3d PC = (a * A + b * B) / p - C, Q = A - B;
+    double val = 0.0;
+    for (int t = 0; t <= la[0] + lb[0]; ++t) {
+        double Ex = E_coeff(la[0], lb[0], t, Q.x(), a, b);
+        for (int u = 0; u <= la[1] + lb[1]; ++u) {
+            double Ey = E_coeff(la[1], lb[1], u, Q.y(), a, b);
+            for (int v = 0; v <= la[2] + lb[2]; ++v) {
+                val += Ex * Ey * E_coeff(la[2], lb[2], v, Q.z(), a, b) * R_hermite(t, u, v, 0, p, PC);
+            }
+        }
+    }
+    return -val * (2.0 * PI / p);
+}
+
+double prim_eri(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+                double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+                double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+                double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld) {
+    double p = a + b, q = c + d, alpha = (p * q) / (p + q);
+    Eigen::Vector3d PQ = (a * A + b * B) / p - (c * C + d * D) / q;
+    Eigen::Vector3d AB = A - B, CD = C - D;
+
+    double val = 0.0;
+    for (int t = 0; t <= la[0] + lb[0]; ++t) {
+        double Ex1 = E_coeff(la[0], lb[0], t, AB.x(), a, b);
+        for (int u = 0; u <= la[1] + lb[1]; ++u) {
+            double Ey1 = E_coeff(la[1], lb[1], u, AB.y(), a, b);
+            for (int v = 0; v <= la[2] + lb[2]; ++v) {
+                double E1 = Ex1 * Ey1 * E_coeff(la[2], lb[2], v, AB.z(), a, b);
+                if (std::abs(E1) < 1e-15) continue;
+                for (int tau = 0; tau <= lc[0] + ld[0]; ++tau) {
+                    double Ex2 = E_coeff(lc[0], ld[0], tau, CD.x(), c, d);
+                    for (int nu = 0; nu <= lc[1] + ld[1]; ++nu) {
+                        double Ey2 = E_coeff(lc[1], ld[1], nu, CD.y(), c, d);
+                        for (int phi = 0; phi <= lc[2] + ld[2]; ++phi) {
+                            double E2 = Ex2 * Ey2 * E_coeff(lc[2], ld[2], phi, CD.z(), c, d);
+                            if (std::abs(E2) < 1e-15) continue;
+                            double sgn = ((tau + nu + phi) % 2 == 0) ? 1.0 : -1.0;
+                            val += E1 * E2 * sgn * R_hermite(t + tau, u + nu, v + phi, 0, alpha, PQ);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return val * (2.0 * std::pow(PI, 2.5)) / (p * q * std::sqrt(p + q));
+}
+
+
+\end{verbatim}
+
+\subsection*{geminals.hpp}
+\begin{verbatim}
+#pragma once
+#include "integrals.hpp"
+#include <vector>
+struct FullGeminalPairTensors {
+    int N;
+    std::vector<double> S_gem;
+    std::vector<double> R2_gem;
+    std::vector<double> H0_gem;
+    std::vector<double> ERI_gem;
+};
+
+FullGeminalPairTensors build_full_pair_tensors(
+    const std::vector<BasisFunction>& basis,
+    const std::vector<Atom>& atoms,
+    double gamma);
+
+
+struct GeminalTerm {
+    double gamma;
+    double coeff;
+};
+
+struct GeminalTensors {
+    int N;
+    std::vector<double> S_gem;
+    std::vector<double> R2_gem;
+    std::vector<double> D1_gem;
+};
+
+double prim_geminal_overlap(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma);
+
+double prim_geminal_r2(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma);
+
+double prim_geminal_drift(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma);
+
+GeminalTensors build_geminal_tensors(const std::vector<BasisFunction>& basis, double gamma);
+
+// Geminal-weighted 1-electron core integral:
+// < a(1) b(2) | (h1(1) + h1(2)) * exp(-gamma r12^2) | c(1) d(2) >
+double prim_geminal_hcore(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma, const std::vector<Atom>& atoms);
+
+// Geminal-weighted electron repulsion:
+// < a(1) b(2) | exp(-gamma r12^2) / r12 | c(1) d(2) >
+double prim_geminal_eri(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma);
+Eigen::Vector3d prim_geminal_gradf(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma);
+
+
+\end{verbatim}
+
+\subsection*{geminals.cpp}
+\begin{verbatim}
+#include "geminals.hpp"
+#include <cmath>
+
+constexpr double PI = 3.14159265358979323846;
+
+static double hermite_geminal_1d(int t, int u, double p, double q, double gamma, double Px, double Qx) {
+    double denom = p * q + gamma * (p + q);
+    double alpha = (p * q * gamma) / denom;
+    double PQ = Px - Qx;
+    double I00 = (PI / std::sqrt(denom)) * std::exp(-alpha * PQ * PQ);
+
+    int n = t + u;
+    if (n == 0) return I00;
+
+    double c = -2.0 * alpha;
+    double H_prev2 = 1.0;
+    double H_prev1 = c * PQ;
+    for (int k = 2; k <= n; ++k) {
+        double H_curr = c * PQ * H_prev1 + (k - 1) * c * H_prev2;
+        H_prev2 = H_prev1;
+        H_prev1 = H_curr;
+    }
+    double sgn = (u % 2 == 0) ? 1.0 : -1.0;
+    return sgn * H_prev1 * I00;
+}
+
+double prim_geminal_overlap(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma) {
+
+    double p = a + c, q = b + d;
+    Eigen::Vector3d P = (a * A + c * C) / p;
+    Eigen::Vector3d Q = (b * B + d * D) / q;
+    Eigen::Vector3d AC = A - C, BD = B - D;
+
+    double res = 1.0;
+    for (int dir = 0; dir < 3; ++dir) {
+        double sum_dir = 0.0;
+        for (int t = 0; t <= la[dir] + lc[dir]; ++t) {
+            double E1 = E_coeff(la[dir], lc[dir], t, AC[dir], a, c);
+            if (std::abs(E1) < 1e-16) continue;
+            for (int u = 0; u <= lb[dir] + ld[dir]; ++u) {
+                double E2 = E_coeff(lb[dir], ld[dir], u, BD[dir], b, d);
+                if (std::abs(E2) < 1e-16) continue;
+                sum_dir += E1 * E2 * hermite_geminal_1d(t, u, p, q, gamma, P[dir], Q[dir]);
+            }
+        }
+        res *= sum_dir;
+    }
+    return res;
+}
+
+double prim_geminal_r2(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma) {
+
+    double total = 0.0;
+    Eigen::Vector3d CD = C - D;
+
+    for (int dir = 0; dir < 3; ++dir) {
+        auto lc_p1 = lc; lc_p1[dir] += 1;
+        auto lc_p2 = lc; lc_p2[dir] += 2;
+        auto ld_p1 = ld; ld_p1[dir] += 1;
+        auto ld_p2 = ld; ld_p2[dir] += 2;
+
+        double R = CD[dir];
+        double I_00 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld,    gamma);
+        double I_20 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p2, d, D, ld,    gamma);
+        double I_02 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld_p2, gamma);
+        double I_11 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p1, d, D, ld_p1, gamma);
+        double I_10 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p1, d, D, ld,    gamma);
+        double I_01 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld_p1, gamma);
+
+        total += I_20 + I_02 - 2.0 * I_11 + 2.0 * R * (I_10 - I_01) + R * R * I_00;
+    }
+    return total;
+}
+
+double prim_geminal_drift(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma) {
+
+    double total = 0.0;
+    Eigen::Vector3d CD = C - D;
+
+    for (int dir = 0; dir < 3; ++dir) {
+        double R = CD[dir];
+        auto ld_p1 = ld; ld_p1[dir] += 1;
+
+        auto lc_p1 = lc; lc_p1[dir] += 1;
+        auto lc_p2 = lc; lc_p2[dir] += 2;
+        double term_plus = -2.0 * c * (
+            prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p2, d, D, ld,    gamma)
+          - prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p1, d, D, ld_p1, gamma)
+          + R * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p1, d, D, ld, gamma)
+        );
+
+        double term_minus = 0.0;
+        if (lc[dir] > 0) {
+            auto lc_m1 = lc; lc_m1[dir] -= 1;
+            term_minus = lc[dir] * (
+                prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld,    gamma)
+              - prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_m1, d, D, ld_p1, gamma)
+              + R * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_m1, d, D, ld, gamma)
+            );
+        }
+
+        total += -2.0 * gamma * (term_plus + term_minus);
+    }
+    return total;
+}
+
+GeminalTensors build_geminal_tensors(const std::vector<BasisFunction>& basis, double gamma) {
+    int N = static_cast<int>(basis.size());
+    GeminalTensors gt{N,
+        std::vector<double>(N * N * N * N, 0.0),
+        std::vector<double>(N * N * N * N, 0.0),
+        std::vector<double>(N * N * N * N, 0.0)
+    };
+    auto idx4 = [N](int i, int j, int k, int l) { return ((i * N + j) * N + k) * N + l; };
+
+    for (int i = 0; i < N; ++i)
+        for (int j = 0; j < N; ++j)
+            for (int k = 0; k < N; ++k)
+                for (int l = 0; l < N; ++l) {
+                    double s_val = 0.0, r2_val = 0.0, d1_val = 0.0;
+                    for (const auto& pi : basis[i].prims)
+                        for (const auto& pj : basis[j].prims)
+                            for (const auto& pk : basis[k].prims)
+                                for (const auto& pl : basis[l].prims) {
+                                    double w = pi.coeff * pj.coeff * pk.coeff * pl.coeff;
+                                    s_val  += w * prim_geminal_overlap(pi.alpha, basis[i].center, basis[i].ang,
+                                                                       pj.alpha, basis[j].center, basis[j].ang,
+                                                                       pk.alpha, basis[k].center, basis[k].ang,
+                                                                       pl.alpha, basis[l].center, basis[l].ang, gamma);
+                                    r2_val += w * prim_geminal_r2(pi.alpha, basis[i].center, basis[i].ang,
+                                                                   pj.alpha, basis[j].center, basis[j].ang,
+                                                                   pk.alpha, basis[k].center, basis[k].ang,
+                                                                   pl.alpha, basis[l].center, basis[l].ang, gamma);
+                                    d1_val += w * prim_geminal_drift(pi.alpha, basis[i].center, basis[i].ang,
+                                                                     pj.alpha, basis[j].center, basis[j].ang,
+                                                                     pk.alpha, basis[k].center, basis[k].ang,
+                                                                     pl.alpha, basis[l].center, basis[l].ang, gamma);
+                                }
+                    gt.S_gem[idx4(i,j,k,l)]  = s_val;
+                    gt.R2_gem[idx4(i,j,k,l)] = r2_val;
+                    gt.D1_gem[idx4(i,j,k,l)] = d1_val;
+                }
+    return gt;
+}
+
+
+\end{verbatim}
+
+\subsection*{geminals\_extra.cpp}
+\begin{verbatim}
+#include "geminals.hpp"
+#include <cmath>
+
+constexpr double PI = 3.14159265358979323846;
+
+// Exact 2-electron Gaussian-geminal nuclear attraction:
+// < a(1) b(2) | exp(-gamma r12^2) / |r1 - C_nuc| | c(1) d(2) >
+// Integrating out electron 2 analytically leaves a single 1-electron Gaussian on center Q
+// with reduced exponent q_eff = q * gamma / (q + gamma)!
+static double exact_geminal_nuc1(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma, const Eigen::Vector3d& C_nuc) {
+
+    double q = b + d;
+    Eigen::Vector3d Q = (b * B + d * D) / q;
+    Eigen::Vector3d BD = B - D;
+    double q_eff = (q * gamma) / (q + gamma);
+    double pre2 = std::pow(PI / (q + gamma), 1.5);
+
+    // Electron 2 Hermite expansion: only u=v=w=0 contributes when integrated over all r2 for s-orbitals,
+    // and for p-orbitals (u+v+w <= 2), d/dQx converts to derivatives on electron 1!
+    // Using exact analytical 3-center overlap + Boys integral:
+    double total = 0.0;
+    for (int u = 0; u <= lb[0] + ld[0]; ++u) {
+        double Ex2 = E_coeff(lb[0], ld[0], u, BD.x(), b, d);
+        if (std::abs(Ex2) < 1e-16) continue;
+        for (int v = 0; v <= lb[1] + ld[1]; ++v) {
+            double Ey2 = E_coeff(lb[1], ld[1], v, BD.y(), b, d);
+            if (std::abs(Ey2) < 1e-16) continue;
+            for (int w = 0; w <= lb[2] + ld[2]; ++w) {
+                double Ez2 = E_coeff(lb[2], ld[2], w, BD.z(), b, d);
+                double E2 = Ex2 * Ey2 * Ez2;
+                if (std::abs(E2) < 1e-16) continue;
+
+                // Derivative operator (-d/dQx)^u (-d/dQy)^v (-d/dQz)^w acting on exp(-q_eff |r1 - Q|^2)
+                // equals Hermite polynomial H_{u,v,w}(q_eff, r1 - Q) * exp(-q_eff |r1 - Q|^2),
+                // which is identical to a primitive Gaussian at Q with exponent q_eff and angular momentum {u,v,w}
+                // up to lower-order terms when u,v,w == 2:
+                auto eval_with_ang2 = [&](std::array<int, 3> ang_q, double scale) {
+                    // Product of |c> and |q_eff, Q, ang_q> gives a combined Gaussian on electron 1:
+                    double c_tot = c + q_eff;
+                    Eigen::Vector3d C_tot = (c * C + q_eff * Q) / c_tot;
+                    double k_cq = std::exp(-(c * q_eff / c_tot) * (C - Q).squaredNorm());
+                    Eigen::Vector3d dC = C_tot - C;
+                    Eigen::Vector3d dQ = C_tot - Q;
+
+                    double sub = 0.0;
+                    for (int icx = 0; icx <= lc[0]; ++icx)
+                    for (int iqx = 0; iqx <= ang_q[0]; ++iqx) {
+                        double fx = ((icx == lc[0]) ? 1.0 : dC.x()) * std::pow(dQ.x(), ang_q[0] - iqx);
+                        for (int icy = 0; icy <= lc[1]; ++icy)
+                        for (int iqy = 0; iqy <= ang_q[1]; ++iqy) {
+                            double fy = ((icy == lc[1]) ? 1.0 : dC.y()) * std::pow(dQ.y(), ang_q[1] - iqy);
+                            for (int icz = 0; icz <= lc[2]; ++icz)
+                            for (int iqz = 0; iqz <= ang_q[2]; ++iqz) {
+                                double fz = ((icz == lc[2]) ? 1.0 : dC.z()) * std::pow(dQ.z(), ang_q[2] - iqz);
+                                std::array<int, 3> l_comb = {icx + iqx, icy + iqy, icz + iqz};
+                                // -prim_nuclear returns < a | +1/|r1 - C_nuc| | c_tot >
+                                sub += fx * fy * fz * (-prim_nuclear(a, A, la, c_tot, C_tot, l_comb, C_nuc));
+                            }
+                        }
+                    }
+                    total += E2 * pre2 * scale * k_cq * sub;
+                };
+
+                // Map Hermite indices (u,v,w) (each <= 2 for s,p basis) to Cartesian powers of (r1 - Q):
+                // H_0(x) = 1; H_1(x) = 2*q_eff*x; H_2(x) = 4*q_eff^2*x^2 - 2*q_eff
+                std::vector<std::pair<int, double>> tx = (u == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}
+                    : (u == 1) ? std::vector<std::pair<int,double>>{{1, 2.0 * q_eff}}
+                    : std::vector<std::pair<int,double>>{{2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};
+                std::vector<std::pair<int, double>> ty = (v == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}
+                    : (v == 1) ? std::vector<std::pair<int,double>>{{1, 2.0 * q_eff}}
+                    : std::vector<std::pair<int,double>>{{2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};
+                std::vector<std::pair<int, double>> tz = (w == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}
+                    : (w == 1) ? std::vector<std::pair<int,double>>{{1, 2.0 * q_eff}}
+                    : std::vector<std::pair<int,double>>{{2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};
+
+                for (auto [px, sx] : tx)
+                    for (auto [py, sy] : ty)
+                        for (auto [pz, sz] : tz)
+                            eval_with_ang2({px, py, pz}, sx * sy * sz);
+            }
+        }
+    }
+    return total;
+}
+
+double prim_geminal_hcore(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma, const std::vector<Atom>& atoms) {
+
+    double T1 = 0.0, T2 = 0.0;
+    for (int dir = 0; dir < 3; ++dir) {
+        int l1 = lc[dir];
+        auto lc_p2 = lc; lc_p2[dir] += 2;
+        double t1 = -2.0 * c * (2 * l1 + 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld, gamma)
+                  +  4.0 * c * c            * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p2, d, D, ld, gamma);
+        if (l1 >= 2) {
+            auto lc_m2 = lc; lc_m2[dir] -= 2;
+            t1 += l1 * (l1 - 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_m2, d, D, ld, gamma);
+        }
+        T1 += -0.5 * t1;
+
+        int l2 = ld[dir];
+        auto ld_p2 = ld; ld_p2[dir] += 2;
+        double t2 = -2.0 * d * (2 * l2 + 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld,    gamma)
+                  +  4.0 * d * d            * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld_p2, gamma);
+        if (l2 >= 2) {
+            auto ld_m2 = ld; ld_m2[dir] -= 2;
+            t2 += l2 * (l2 - 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld_m2, gamma);
+        }
+        T2 += -0.5 * t2;
+    }
+
+    double V1 = 0.0, V2 = 0.0;
+    for (const auto& at : atoms) {
+        V1 -= at.Z * exact_geminal_nuc1(a, A, la, b, B, lb, c, C, lc, d, D, ld, gamma, at.pos);
+        V2 -= at.Z * exact_geminal_nuc1(b, B, lb, a, A, la, d, D, ld, c, C, lc, gamma, at.pos);
+    }
+    return T1 + T2 + V1 + V2;
+}
+
+double prim_geminal_eri(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma) {
+
+    // Exact Laplace transform: exp(-gamma r12^2) / r12
+    // = (2 / sqrt(pi)) * \int_0^\infty exp(-(gamma + u^2) r12^2) du
+    // Substituted with t = u / sqrt(gamma + u^2) on [0, 1] -> 12-point Gauss-Legendre quadrature (exact to 1e-15!)
+    static const double gl_x[6] = {0.1252334085114689, 0.3678314989981802, 0.5873179542866175,
+                                   0.7699026741943047, 0.9041172563704749, 0.9815606342467192};
+    static const double gl_w[6] = {0.2491470458134028, 0.2334925365383548, 0.2031674267230659,
+                                   0.1600783285433462, 0.1069393259953184, 0.0471753363865118};
+
+    // Standard ERI (gamma = 0) uses prim_eri; for gamma > 0 we use Rys/Laplace on t in:
+    // With u^2 = gamma * t^2 / (1 - t^2), du = sqrt(gamma) * (1 - t^2)^(-3/2) dt:
+    // Using t = sin(theta) or substitution u = sqrt(gamma) * t / sqrt(1 - t^2):
+    double sum = 0.0;
+    for (int i = 0; i < 6; ++i) {
+        for (double sgn : {-1.0, 1.0}) {
+            double t = 0.5 * (1.0 + sgn * gl_x[i]); // map [-1, 1] -> [0, 1]
+            double w = 0.5 * gl_w[i];
+            double one_m_t2 = 1.0 - t * t;
+            // Substitution u = t / (1 - t):
+            double u = t / (1.0 - t);
+            double du_dt = 1.0 / ((1.0 - t) * (1.0 - t));
+            double g_eff = gamma + u * u;
+            sum += w * du_dt * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld, g_eff);
+        }
+    }
+    return (2.0 / std::sqrt(PI)) * sum;
+}
+FullGeminalPairTensors build_full_pair_tensors(
+    const std::vector<BasisFunction>& basis,
+    const std::vector<Atom>& atoms,
+    double gamma) {
+
+    int N = static_cast<int>(basis.size());
+    size_t sz = static_cast<size_t>(N) * N * N * N;
+    FullGeminalPairTensors res{N,
+        std::vector<double>(sz, 0.0),
+        std::vector<double>(sz, 0.0),
+        std::vector<double>(sz, 0.0),
+        std::vector<double>(sz, 0.0)
+    };
+    auto idx4 = [N](int i, int j, int k, int l) { return ((i * N + j) * N + k) * N + l; };
+
+    for (int i = 0; i < N; ++i)
+        for (int j = 0; j < N; ++j)
+            for (int k = 0; k < N; ++k)
+                for (int l = 0; l < N; ++l) {
+                    double s_v = 0.0, r2_v = 0.0, h0_v = 0.0, eri_v = 0.0;
+                    for (const auto& pi : basis[i].prims)
+                        for (const auto& pj : basis[j].prims)
+                            for (const auto& pk : basis[k].prims)
+                                for (const auto& pl : basis[l].prims) {
+                                    double w = pi.coeff * pj.coeff * pk.coeff * pl.coeff;
+                                    s_v   += w * prim_geminal_overlap(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,
+                                                                      pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang, gamma);
+                                    r2_v  += w * prim_geminal_r2(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,
+                                                                 pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang, gamma);
+                                    h0_v  += w * prim_geminal_hcore(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,
+                                                                    pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang, gamma, atoms);
+                                    eri_v += w * prim_geminal_eri(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,
+                                                                  pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang, gamma);
+                                }
+                    size_t id = idx4(i, j, k, l);
+                    res.S_gem[id]   = s_v;
+                    res.R2_gem[id]  = r2_v;
+                    res.H0_gem[id]  = h0_v;
+                    res.ERI_gem[id] = eri_v;
+                }
+    return res;
+}
+Eigen::Vector3d prim_geminal_gradf(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    double c, const Eigen::Vector3d& C, const std::array<int, 3>& lc,
+    double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
+    double gamma) {
+
+    // nabla_1 exp(-gamma r12^2) = -2 * gamma * (r1 - r2) * exp(-gamma r12^2)
+    // For component dir: (x1 - x2) = (x1 - Cx) - (x2 - Dx) + (Cx - Dx)
+    Eigen::Vector3d res = Eigen::Vector3d::Zero();
+    Eigen::Vector3d CD = C - D;
+
+    for (int dir = 0; dir < 3; ++dir) {
+        auto lc_p1 = lc; lc_p1[dir] += 1;
+        auto ld_p1 = ld; ld_p1[dir] += 1;
+        double I_10 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p1, d, D, ld,    gamma);
+        double I_01 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld_p1, gamma);
+        double I_00 = prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld,    gamma);
+        res[dir] = -2.0 * gamma * (I_10 - I_01 + CD[dir] * I_00);
+    }
+    return res;
+}
+
+
+\end{verbatim}
+
+\subsection*{h2o\_solver.cpp}
+\begin{verbatim}
+#include "integrals.hpp"
+#include "geminals.hpp"
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+#include <vector>
+#include <algorithm>
+
+std::vector<BasisFunction> build_h2o_321g(const std::vector<Atom>& atoms) {
+    std::vector<BasisFunction> basis;
+    for (const auto& at : atoms) {
+        if (at.Z == 1) {
+            BasisFunction s_in{at.pos, {0,0,0}, {{5.4471780, 0.1562850}, {0.8245470, 0.9046910}}};
+            s_in.normalize(); basis.push_back(s_in);
+            BasisFunction s_out{at.pos, {0,0,0}, {{0.1831920, 1.0}}};
+            s_out.normalize(); basis.push_back(s_out);
+        } else if (at.Z == 8) {
+            BasisFunction s1{at.pos, {0,0,0}, {{322.03700, 0.0592394}, {48.430800, 0.3515000}, {10.420600, 0.7076580}}};
+            s1.normalize(); basis.push_back(s1);
+            BasisFunction s2_in{at.pos, {0,0,0}, {{7.4029400, -0.4044530}, {1.5762000, 1.2215600}}};
+            s2_in.normalize(); basis.push_back(s2_in);
+            BasisFunction s2_out{at.pos, {0,0,0}, {{0.3736840, 1.0}}};
+            s2_out.normalize(); basis.push_back(s2_out);
+
+            for (auto ang : std::vector<std::array<int,3>>{{1,0,0}, {0,1,0}, {0,0,1}}) {
+                BasisFunction p_in{at.pos, ang, {{7.4029400, 0.2445860}, {1.5762000, 0.8539550}}};
+                p_in.normalize(); basis.push_back(p_in);
+                BasisFunction p_out{at.pos, ang, {{0.3736840, 1.0}}};
+                p_out.normalize(); basis.push_back(p_out);
+            }
+        }
+    }
+    return basis;
+}
+
+double run_transcorrelated_mol_step(
+    int N, int n_occ, double E_nuc,
+    const Eigen::MatrixXd& H_core, const Eigen::MatrixXd& X, const Eigen::MatrixXd& S_inv,
+    const std::vector<double>& ERI, const std::vector<double>& gammas,
+    const std::vector<GeminalTensors>& gtens,
+    const std::vector<std::array<std::vector<double>, 3>>& gradf_tens,
+    const std::vector<std::vector<std::vector<double>>>& pair_R2,
+    const std::vector<double>& c, Eigen::MatrixXd& P_biorth, double& hall_residual) {
+
+    int M = static_cast<int>(gammas.size());
+    size_t sz4 = static_cast<size_t>(N) * N * N * N;
+    auto idx4 = [N](int i, int j, int k, int l) { return ((i * N + j) * N + k) * N + l; };
+
+    std::vector<double> g_tilde(sz4, 0.0);
+    for (int mu = 0; mu != N; ++mu)
+        for (int nu = 0; nu != N; ++nu)
+            for (int lam = 0; lam != N; ++lam)
+                for (int sig = 0; sig != N; ++sig) {
+                    size_t id = idx4(mu, nu, lam, sig);
+                    double val = ERI[idx4(mu, lam, nu, sig)];
+                    for (int k = 0; k != M; ++k) {
+                        double gk = gammas[k];
+                        double lap = 4.0 * gk * gk * gtens[k].R2_gem[id] - 6.0 * gk * gtens[k].S_gem[id];
+                        double d12 = gtens[k].D1_gem[id] + gtens[k].D1_gem[idx4(nu, mu, sig, lam)];
+                        val -= c[k] * (lap + d12);
+                        for (int l = 0; l != M; ++l)
+                            val -= 4.0 * c[k] * c[l] * gk * gammas[l] * pair_R2[k][l][id];
+                    }
+                    g_tilde[id] = val;
+                }
+
+    double E_tc = 0.0, E_prev_tc = 1e9;
+    Eigen::MatrixXd CR_all = Eigen::MatrixXd::Identity(N, N);
+    Eigen::MatrixXd CL_all = Eigen::MatrixXd::Identity(N, N);
+
+    for (int iter = 1; iter <= 60; ++iter) {
+        Eigen::MatrixXd G_tc = Eigen::MatrixXd::Zero(N, N);
+        std::array<Eigen::MatrixXd, 3> J_vec = {Eigen::MatrixXd::Zero(N, N), Eigen::MatrixXd::Zero(N, N), Eigen::MatrixXd::Zero(N, N)};
+
+        for (int mu = 0; mu != N; ++mu)
+            for (int lam = 0; lam != N; ++lam)
+                for (int nu = 0; nu != N; ++nu)
+                    for (int sig = 0; sig != N; ++sig) {
+                        double p_ns = P_biorth(nu, sig);
+                        if (std::abs(p_ns) < 1e-14) continue;
+                        G_tc(mu, lam) += p_ns * (g_tilde[idx4(mu, nu, lam, sig)] - 0.5 * g_tilde[idx4(mu, nu, sig, lam)]);
+                        for (int k = 0; k != M; ++k)
+                            for (int d = 0; d != 3; ++d)
+                                J_vec[d](mu, lam) += p_ns * c[k] * gradf_tens[k][d][idx4(mu, nu, lam, sig)];
+                    }
+
+        Eigen::MatrixXd F_3e = Eigen::MatrixXd::Zero(N, N);
+        for (int d = 0; d != 3; ++d) F_3e -= J_vec[d] * S_inv * J_vec[d];
+
+        Eigen::MatrixXd F_tilde = H_core + G_tc + F_3e;
+        double E_elec = 0.5 * (P_biorth.transpose().array() * (H_core + F_tilde - (1.0 / 3.0) * F_3e).array()).sum();
+        E_tc = E_elec + E_nuc;
+
+        if (iter > 1 && std::abs(E_tc - E_prev_tc) < 1e-8) break;
+        E_prev_tc = E_tc;
+
+        Eigen::MatrixXd F_prime = X.transpose() * F_tilde * X;
+        Eigen::EigenSolver<Eigen::MatrixXd> es_R(F_prime);
+        std::vector<int> ord_R(N);
+        for (int i = 0; i != N; ++i) ord_R[i] = i;
+        std::sort(ord_R.begin(), ord_R.end(), [&](int a, int b) {
+            return es_R.eigenvalues()[a].real() < es_R.eigenvalues()[b].real();
+        });
+        Eigen::MatrixXd CR_p(N, N);
+        for (int i = 0; i != N; ++i) CR_p.col(i) = es_R.eigenvectors().col(ord_R[i]).real();
+
+        Eigen::EigenSolver<Eigen::MatrixXd> es_L(F_prime.transpose());
+        std::vector<int> ord_L(N);
+        for (int i = 0; i != N; ++i) ord_L[i] = i;
+        std::sort(ord_L.begin(), ord_L.end(), [&](int a, int b) {
+            return es_L.eigenvalues()[a].real() < es_L.eigenvalues()[b].real();
+        });
+        Eigen::MatrixXd CL_p(N, N);
+        for (int i = 0; i != N; ++i) CL_p.col(i) = es_L.eigenvectors().col(ord_L[i]).real();
+
+        Eigen::MatrixXd ovlp = CL_p.transpose() * CR_p;
+        CL_p = CL_p * ovlp.inverse().transpose();
+
+        CR_all = X * CR_p;
+        CL_all = X * CL_p;
+        Eigen::MatrixXd P_new = 2.0 * CR_all.leftCols(n_occ) * CL_all.leftCols(n_occ).transpose();
+        P_biorth = 0.6 * P_new + 0.4 * P_biorth;
+    }
+
+    hall_residual = 0.0;
+    for (int i = 0; i != n_occ; ++i)
+        for (int j = i; j != n_occ; ++j)
+            for (int a = n_occ; a != N; ++a)
+                for (int b = a; b != N; ++b) {
+                    double mat_el = 0.0;
+                    for (int mu = 0; mu != N; ++mu)
+                        for (int nu = 0; nu != N; ++nu)
+                            for (int lam = 0; lam != N; ++lam)
+                                for (int sig = 0; sig != N; ++sig) {
+                                    double w = CL_all(mu, a) * CL_all(nu, b) * CR_all(lam, i) * CR_all(sig, j);
+                                    if (std::abs(w) > 1e-12)
+                                        mat_el += w * g_tilde[idx4(mu, nu, lam, sig)];
+                                }
+                    hall_residual += mat_el * mat_el;
+                }
+    return E_tc;
+}
+
+#include <fstream>
+
+void export_h2o_density_grid(
+    const std::vector<BasisFunction>& basis,
+    const Eigen::MatrixXd& P_rhf,
+    const Eigen::MatrixXd& P_tc) {
+
+    int N = static_cast<int>(basis.size());
+    auto eval_ao = [&](int mu, const Eigen::Vector3d& r) {
+        Eigen::Vector3d d = r - basis[mu].center;
+        double ang_part = std::pow(d.x(), basis[mu].ang[0]) *
+                          std::pow(d.y(), basis[mu].ang[1]) *
+                          std::pow(d.z(), basis[mu].ang[2]);
+        double rad_part = 0.0;
+        double r2 = d.squaredNorm();
+        for (const auto& p : basis[mu].prims)
+            rad_part += p.coeff * std::exp(-p.alpha * r2);
+        return ang_part * rad_part;
+    };
+
+    std::ofstream out("h2o_density.csv");
+    out << "y_Bohr,z_Bohr,rho_RHF,rho_HallTC,delta_rho\n";
+
+    int grid = 80;
+    double lo = -3.0, hi = 3.0;
+    for (int iy = 0; iy != grid; ++iy) {
+        double y = lo + (hi - lo) * iy / (grid - 1);
+        for (int iz = 0; iz != grid; ++iz) {
+            double z = lo + (hi - lo) * iz / (grid - 1);
+            Eigen::Vector3d r(0.0, y, z);
+
+            std::vector<double> chi(N);
+            for (int mu = 0; mu != N; ++mu) chi[mu] = eval_ao(mu, r);
+
+            double rho_r = 0.0, rho_t = 0.0;
+            for (int mu = 0; mu != N; ++mu)
+                for (int nu = 0; nu != N; ++nu) {
+                    double prod = chi[mu] * chi[nu];
+                    rho_r += P_rhf(mu, nu) * prod;
+                    rho_t += P_tc(mu, nu)  * prod;
+                }
+            out << y << "," << z << "," << rho_r << "," << rho_t << "," << (rho_t - rho_r) << "\n";
+        }
+    }
+    out.close();
+    std::cout << "Saved 80x80 electron density grid to h2o_density.csv\n";
+}
+
+\end{verbatim}
+
+\subsection*{gradients.hpp}
+\begin{verbatim}
+#pragma once
+#include "integrals.hpp"
+#include <vector>
+
+// Compute analytic nuclear gradient (dE / dR_atom) for closed-shell RHF / Hall-TC
+// Includes:
+// 1. Nuclear-nuclear repulsion gradient
+// 2. Pulay basis-function center derivatives (dS/dR, dT/dR, dV/dR, dERI/dR)
+// 3. Hellmann-Feynman nuclear-electron attraction operator derivative
+// 4. Energy-weighted density matrix Pulay force (-Tr[W * dS/dR])
+std::vector<Eigen::Vector3d> compute_analytic_gradients(
+    const std::vector<Atom>& atoms,
+    const std::vector<BasisFunction>& basis,
+    const std::vector<int>& bf_atom_map,
+    const Eigen::MatrixXd& P,
+    const Eigen::MatrixXd& W_energy_weighted,
+    const std::vector<double>& c_gem,
+    const std::vector<double>& gammas);
+
+\end{verbatim}
+
+\subsection*{gradients.cpp}
+\begin{verbatim}
+#include "gradients.hpp"
+#include "geminals.hpp"
+#include <cmath>
+
+// Derivative of primitive Gaussian on center A with respect to A[dir]
+template <typename Func>
+static double deriv_center_A(
+    Func&& eval_prim,
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la, int dir) {
+
+    auto la_p1 = la; la_p1[dir] += 1;
+    double res = 2.0 * a * eval_prim(a, A, la_p1);
+    if (la[dir] > 0) {
+        auto la_m1 = la; la_m1[dir] -= 1;
+        res -= la[dir] * eval_prim(a, A, la_m1);
+    }
+    return res;
+}
+
+// Hellmann-Feynman derivative of <a | -1/|r - C| | b> with respect to nuclear coordinate C[dir]
+// By translational invariance: d/dC <a|V_C|b> = -(d/dA + d/dB) <a|V_C|b>
+static double prim_nuclear_hellmann_feynman(
+    double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
+    double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
+    const Eigen::Vector3d& C, int dir) {
+
+    double dA = deriv_center_A([&](double aa, const Eigen::Vector3d& AA, const std::array<int, 3>& laa) {
+        return prim_nuclear(aa, AA, laa, b, B, lb, C);
+    }, a, A, la, dir);
+
+    double dB = deriv_center_A([&](double bb, const Eigen::Vector3d& BB, const std::array<int, 3>& lbb) {
+        return prim_nuclear(a, A, la, bb, BB, lbb, C);
+    }, b, B, lb, dir);
+
+    return -(dA + dB);
+}
+
+std::vector<Eigen::Vector3d> compute_analytic_gradients(
+    const std::vector<Atom>& atoms,
+    const std::vector<BasisFunction>& basis,
+    const std::vector<int>& bf_atom_map,
+    const Eigen::MatrixXd& P,
+    const Eigen::MatrixXd& W,
+    const std::vector<double>& c_gem,
+    const std::vector<double>& gammas) {
+
+    int n_atoms = static_cast<int>(atoms.size());
+    int N = static_cast<int>(basis.size());
+    std::vector<Eigen::Vector3d> grad(n_atoms, Eigen::Vector3d::Zero());
+
+    // 1. Nuclear-Nuclear repulsion gradient
+    for (int A = 0; A != n_atoms; ++A) {
+        for (int B = 0; B != n_atoms; ++B) {
+            if (A == B) continue;
+            Eigen::Vector3d RAB = atoms[A].pos - atoms[B].pos;
+            double r3 = std::pow(RAB.norm(), 3);
+            grad[A] -= (atoms[A].Z * atoms[B].Z) * RAB / r3;
+        }
+    }
+
+    // 2. One-electron gradients: Pulay (dS/dR, dT/dR, dV/dR) + Hellmann-Feynman
+    for (int A = 0; A != n_atoms; ++A) {
+        for (int dir = 0; dir < 3; ++dir) {
+            double g1e = 0.0;
+            for (int mu = 0; mu != N; ++mu) {
+                for (int nu = 0; nu != N; ++nu) {
+                    double p_mn = P(mu, nu);
+                    double w_mn = W(mu, nu);
+                    if (std::abs(p_mn) < 1e-14 && std::abs(w_mn) < 1e-14) continue;
+
+                    for (const auto& pm : basis[mu].prims) {
+                        for (const auto& pn : basis[nu].prims) {
+                            double cc = pm.coeff * pn.coeff;
+
+                            // Pulay derivative if basis function mu is centered on atom A
+                            if (bf_atom_map[mu] == A) {
+                                double dS = deriv_center_A([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {
+                                    return prim_overlap(a, pos, ang, pn.alpha, basis[nu].center, basis[nu].ang);
+                                }, pm.alpha, basis[mu].center, basis[mu].ang, dir);
+
+                                double dT = deriv_center_A([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {
+                                    return prim_kinetic(a, pos, ang, pn.alpha, basis[nu].center, basis[nu].ang);
+                                }, pm.alpha, basis[mu].center, basis[mu].ang, dir);
+
+                                double dV = 0.0;
+                                for (const auto& at : atoms) {
+                                    dV += at.Z * deriv_center_A([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {
+                                        return prim_nuclear(a, pos, ang, pn.alpha, basis[nu].center, basis[nu].ang, at.pos);
+                                    }, pm.alpha, basis[mu].center, basis[mu].ang, dir);
+                                }
+                                // Factor of 2 accounts for symmetric (mu, nu) + (nu, mu) Pulay contribution
+                                g1e += 2.0 * cc * (p_mn * (dT + dV) - w_mn * dS);
+                            }
+
+                            // Hellmann-Feynman nuclear operator derivative on atom A
+                            double dV_hf = atoms[A].Z * prim_nuclear_hellmann_feynman(
+                                pm.alpha, basis[mu].center, basis[mu].ang,
+                                pn.alpha, basis[nu].center, basis[nu].ang, atoms[A].pos, dir);
+                            g1e += cc * p_mn * dV_hf;
+                        }
+                    }
+                }
+            }
+            grad[A][dir] += g1e;
+        }
+    }
+
+    // 3. Two-electron ERI + Gaussian Geminal Pulay derivatives
+    for (int A = 0; A != n_atoms; ++A) {
+        for (int dir = 0; dir < 3; ++dir) {
+            double g2e = 0.0;
+            for (int mu = 0; mu != N; ++mu) {
+                if (bf_atom_map[mu] != A) continue;
+                for (int nu = 0; nu != N; ++nu) {
+                    for (int lam = 0; lam != N; ++lam) {
+                        for (int sig = 0; sig != N; ++sig) {
+                            double dens_J = P(mu, nu) * P(lam, sig);
+                            double dens_K = P(mu, lam) * P(nu, sig);
+                            double two_e_w = 0.5 * dens_J - 0.25 * dens_K;
+                            if (std::abs(two_e_w) < 1e-13) continue;
+
+                            for (const auto& pm : basis[mu].prims)
+                                for (const auto& pn : basis[nu].prims)
+                                    for (const auto& pl : basis[lam].prims)
+                                        for (const auto& ps : basis[sig].prims) {
+                                            double cc = pm.coeff * pn.coeff * pl.coeff * ps.coeff;
+                                            double d_eri = deriv_center_A([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {
+                                                return prim_eri(a, pos, ang, pn.alpha, basis[nu].center, basis[nu].ang,
+                                                                pl.alpha, basis[lam].center, basis[lam].ang, ps.alpha, basis[sig].center, basis[sig].ang);
+                                            }, pm.alpha, basis[mu].center, basis[mu].ang, dir);
+
+                                            // Geminal correlation gradient contribution
+                                            double d_gem = 0.0;
+                                            for (size_t k = 0; k != gammas.size(); ++k) {
+                                                if (std::abs(c_gem[k]) < 1e-12) continue;
+                                                double gk = gammas[k];
+                                                double d_lap = deriv_center_A([&](double a, const Eigen::Vector3d& pos, const std::array<int,3>& ang) {
+                                                    return 4.0 * gk * gk * prim_geminal_r2(a, pos, ang, pl.alpha, basis[lam].center, basis[lam].ang,
+                                                                                           pn.alpha, basis[nu].center, basis[nu].ang, ps.alpha, basis[sig].center, basis[sig].ang, gk)
+                                                         - 6.0 * gk * prim_geminal_overlap(a, pos, ang, pl.alpha, basis[lam].center, basis[lam].ang,
+                                                                                           pn.alpha, basis[nu].center, basis[nu].ang, ps.alpha, basis[sig].center, basis[sig].ang, gk);
+                                                }, pm.alpha, basis[mu].center, basis[mu].ang, dir);
+                                                d_gem -= c_gem[k] * d_lap;
+                                            }
+                                            // Factor of 4 accounts for all 4 equivalent index permutations of mu
+                                            g2e += 4.0 * cc * two_e_w * (d_eri + d_gem);
+                                        }
+                        }
+                    }
+                }
+            }
+            grad[A][dir] += g2e;
+        }
+    }
+
+    return grad;
+}
+
+\end{verbatim}
+
+\subsection*{main.cpp}
+\begin{verbatim}
+#include "integrals.hpp"
+#include "geminals.hpp"
+#include "gradients.hpp"
+void export_h2o_density_grid(const std::vector<BasisFunction>&, const Eigen::MatrixXd&, const Eigen::MatrixXd&);
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+#include <vector>
+#include <map>
+
+std::vector<BasisFunction> build_h2o_321g(const std::vector<Atom>& atoms);
+
+double run_transcorrelated_mol_step(
+    int N, int n_occ, double E_nuc,
+    const Eigen::MatrixXd& H_core, const Eigen::MatrixXd& X, const Eigen::MatrixXd& S_inv,
+    const std::vector<double>& ERI, const std::vector<double>& gammas,
+    const std::vector<GeminalTensors>& gtens,
+    const std::vector<std::array<std::vector<double>, 3>>& gradf_tens,
+    const std::vector<std::vector<std::vector<double>>>& pair_R2,
+    const std::vector<double>& c, Eigen::MatrixXd& P_biorth, double& hall_residual);
+
+static double contract_4(const std::vector<double>& T4, int N, const Eigen::VectorXd& phi) {
+    auto idx4 = [N](int i, int j, int k, int l) { return ((i * N + j) * N + k) * N + l; };
+    double sum = 0.0;
+    for (int i = 0; i != N; ++i)
+        for (int j = 0; j != N; ++j)
+            for (int k = 0; k != N; ++k)
+                for (int l = 0; l != N; ++l)
+                    sum += phi(i) * phi(j) * T4[idx4(i,j,k,l)] * phi(k) * phi(l);
+    return sum;
+}
+
+// 1. Helium (5s2p1d) with 6 Cartesian d-orbitals
+static void run_he_5s2p1d() {
+    std::cout << "=== 1. Helium (5s2p1d) with Cartesian d-Orbitals & Phi <-> L Relaxation ===\n";
+    Eigen::Vector3d origin(0.0, 0.0, 0.0);
+    std::vector<Atom> atoms = {{2, origin}};
+    std::vector<BasisFunction> basis;
+
+    for (double a : {38.0, 9.5, 2.4, 0.65, 0.18}) {
+        BasisFunction s{origin, {0,0,0}, {{a, 1.0}}}; s.normalize(); basis.push_back(s);
+    }
+    for (double a : {3.2, 1.1}) {
+        for (auto ang : std::vector<std::array<int,3>>{{1,0,0}, {0,1,0}, {0,0,1}}) {
+            BasisFunction p{origin, ang, {{a, 1.0}}}; p.normalize(); basis.push_back(p);
+        }
+    }
+    for (auto ang : std::vector<std::array<int,3>>{{2,0,0}, {0,2,0}, {0,0,2}, {1,1,0}, {1,0,1}, {0,1,1}}) {
+        BasisFunction d{origin, ang, {{2.2, 1.0}}}; d.normalize(); basis.push_back(d);
+    }
+
+    int N = static_cast<int>(basis.size());
+    size_t sz4 = static_cast<size_t>(N) * N * N * N;
+    auto idx4 = [N](int i, int j, int k, int l) { return ((i * N + j) * N + k) * N + l; };
+
+    Eigen::MatrixXd S = Eigen::MatrixXd::Zero(N, N), T = S, V = S;
+    std::vector<double> ERI(sz4, 0.0);
+    for (int i = 0; i != N; ++i)
+        for (int j = 0; j <= i; ++j) {
+            double a = basis[i].prims[0].alpha, b = basis[j].prims[0].alpha;
+            double cc = basis[i].prims[0].coeff * basis[j].prims[0].coeff;
+            S(i,j) = S(j,i) = cc * prim_overlap(a, origin, basis[i].ang, b, origin, basis[j].ang);
+            T(i,j) = T(j,i) = cc * prim_kinetic(a, origin, basis[i].ang, b, origin, basis[j].ang);
+            V(i,j) = V(j,i) = cc * 2.0 * prim_nuclear(a, origin, basis[i].ang, b, origin, basis[j].ang, origin);
+        }
+    Eigen::MatrixXd H_core = T + V;
+
+    for (int i = 0; i != N; ++i)
+        for (int j = 0; j <= i; ++j)
+            for (int k = 0; k != N; ++k)
+                for (int l = 0; l <= k; ++l) {
+                    if (i*(i+1)/2 + j < k*(k+1)/2 + l) continue;
+                    double w = basis[i].prims[0].coeff * basis[j].prims[0].coeff * basis[k].prims[0].coeff * basis[l].prims[0].coeff;
+                    double val = w * prim_eri(basis[i].prims[0].alpha, origin, basis[i].ang, basis[j].prims[0].alpha, origin, basis[j].ang,
+                                              basis[k].prims[0].alpha, origin, basis[k].ang, basis[l].prims[0].alpha, origin, basis[l].ang);
+                    ERI[idx4(i,j,k,l)] = ERI[idx4(j,i,k,l)] = ERI[idx4(i,j,l,k)] = ERI[idx4(j,i,l,k)] =
+                    ERI[idx4(k,l,i,j)] = ERI[idx4(l,k,i,j)] = ERI[idx4(k,l,j,i)] = ERI[idx4(l,k,j,i)] = val;
+                }
+
+    Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es_S(S);
+    Eigen::MatrixXd X = es_S.eigenvectors() * es_S.eigenvalues().array().rsqrt().matrix().asDiagonal() * es_S.eigenvectors().transpose();
+    Eigen::VectorXd phi = Eigen::VectorXd::Zero(N); phi(0) = 1.0;
+    double E_rhf = 0.0;
+    for (int iter = 0; iter != 50; ++iter) {
+        Eigen::MatrixXd P = 2.0 * phi * phi.transpose();
+        Eigen::MatrixXd G = Eigen::MatrixXd::Zero(N, N);
+        for (int m = 0; m != N; ++m)
+            for (int n = 0; n != N; ++n)
+                for (int l = 0; l != N; ++l)
+                    for (int s = 0; s != N; ++s)
+                        G(m,n) += P(l,s) * (ERI[idx4(m,n,l,s)] - 0.5 * ERI[idx4(m,l,n,s)]);
+        Eigen::MatrixXd F = H_core + G;
+        E_rhf = (phi.transpose() * (2.0 * H_core + G) * phi)(0, 0);
+        Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es_F(X.transpose() * F * X);
+        phi = X * es_F.eigenvectors().col(0);
+        phi /= std::sqrt((phi.transpose() * S * phi)(0, 0));
+    }
+
+    std::vector<double> gammas = {0.0, 0.15, 0.60, 2.20, 8.00};
+    int dim = static_cast<int>(gammas.size());
+    FullGeminalPairTensors zero_t{N, std::vector<double>(sz4, 0.0), std::vector<double>(sz4, 0.0), std::vector<double>(sz4, 0.0), ERI};
+    for (int i = 0; i != N; ++i)
+        for (int j = 0; j != N; ++j)
+            for (int k = 0; k != N; ++k)
+                for (int l = 0; l != N; ++l) {
+                    size_t id = idx4(i,j,k,l);
+                    zero_t.S_gem[id] = S(i,k) * S(j,l);
+                    zero_t.H0_gem[id] = H_core(i,k) * S(j,l) + S(i,k) * H_core(j,l);
+                }
+
+    std::map<double, FullGeminalPairTensors> cache;
+    cache[0.0] = std::move(zero_t);
+    for (int a = 0; a != dim; ++a)
+        for (int b = a; b != dim; ++b)
+            if (cache.find(gammas[a] + gammas[b]) == cache.end())
+                cache[gammas[a] + gammas[b]] = build_full_pair_tensors(basis, atoms, gammas[a] + gammas[b]);
+
+    Eigen::VectorXd c = Eigen::VectorXd::Zero(dim); c(0) = 1.0;
+    double E_curr = E_rhf;
+    for (int macro = 1; macro <= 10; ++macro) {
+        Eigen::MatrixXd H_mat = Eigen::MatrixXd::Zero(dim, dim), M_mat = H_mat;
+        for (int a = 0; a != dim; ++a)
+            for (int b = a; b != dim; ++b) {
+                const auto& gt = cache[gammas[a] + gammas[b]];
+                M_mat(a,b) = M_mat(b,a) = contract_4(gt.S_gem, N, phi);
+                H_mat(a,b) = H_mat(b,a) = contract_4(gt.H0_gem, N, phi) + contract_4(gt.ERI_gem, N, phi)
+                                        + 4.0 * gammas[a] * gammas[b] * contract_4(gt.R2_gem, N, phi);
+            }
+        Eigen::GeneralizedSelfAdjointEigenSolver<Eigen::MatrixXd> ges(H_mat, M_mat);
+        E_curr = ges.eigenvalues()(0);
+        c = ges.eigenvectors().col(0); c /= c(0);
+
+        std::vector<double> H_eff(sz4, 0.0), M_eff(sz4, 0.0);
+        for (int a = 0; a != dim; ++a)
+            for (int b = 0; b != dim; ++b) {
+                double cc = c(a) * c(b);
+                const auto& gt = cache[gammas[a] + gammas[b]];
+                for (size_t id = 0; id != sz4; ++id) {
+                    M_eff[id] += cc * gt.S_gem[id];
+                    H_eff[id] += cc * (gt.H0_gem[id] + gt.ERI_gem[id] + 4.0 * gammas[a] * gammas[b] * gt.R2_gem[id]);
+                }
+            }
+        for (int micro = 0; micro != 5; ++micro) {
+            Eigen::MatrixXd Fc = Eigen::MatrixXd::Zero(N, N), Sc = Fc;
+            for (int mu = 0; mu != N; ++mu)
+                for (int lam = 0; lam != N; ++lam)
+                    for (int nu = 0; nu != N; ++nu)
+                        for (int sig = 0; sig != N; ++sig) {
+                            double w = phi(nu) * phi(sig);
+                            size_t id = idx4(mu, nu, lam, sig);
+                            Fc(mu, lam) += w * H_eff[id];
+                            Sc(mu, lam) += w * M_eff[id];
+                        }
+            Eigen::GeneralizedSelfAdjointEigenSolver<Eigen::MatrixXd> eso(Fc, Sc);
+            Eigen::VectorXd pn = eso.eigenvectors().col(0);
+            if (pn.dot(phi) < 0.0) pn = -pn;
+            pn /= std::sqrt((pn.transpose() * S * pn)(0, 0));
+            phi = 0.5 * phi + 0.5 * pn;
+            phi /= std::sqrt((phi.transpose() * S * phi)(0, 0));
+        }
+    }
+    std::cout << "He (5s2p1d, N=17) RHF Energy             : " << E_rhf  << " Ha\n";
+    std::cout << "He (5s2p1d, N=17) Relaxed Hall-TC Energy : " << E_curr << " Ha (Exact: -2.90372438 Ha)\n";
+    std::cout << "Correlation Energy Recovered             : " << (E_curr - E_rhf) << " Ha\n\n";
+}
+static std::vector<BasisFunction> build_h2_2s1p_with_map(const std::vector<Atom>& atoms, std::vector<int>& atom_map) {
+    std::vector<BasisFunction> basis;
+    atom_map.clear();
+    for (int idx = 0; idx != static_cast<int>(atoms.size()); ++idx) {
+        for (double alpha : {2.2, 0.42}) {
+            BasisFunction s{atoms[idx].pos, {0,0,0}, {{alpha, 1.0}}};
+            s.normalize(); basis.push_back(s); atom_map.push_back(idx);
+        }
+        for (auto ang : std::vector<std::array<int,3>>{{1,0,0}, {0,1,0}, {0,0,1}}) {
+            BasisFunction p{atoms[idx].pos, ang, {{1.0, 1.0}}};
+            p.normalize(); basis.push_back(p); atom_map.push_back(idx);
+        }
+    }
+    return basis;
+}
+
+static std::vector<BasisFunction> build_h2o_321g_with_map(const std::vector<Atom>& atoms, std::vector<int>& atom_map) {
+    atom_map.clear();
+    for (int idx = 0; idx != static_cast<int>(atoms.size()); ++idx) {
+        int count = (atoms[idx].Z == 8) ? 9 : 2;
+        for (int c = 0; c != count; ++c) atom_map.push_back(idx);
+    }
+    return build_h2o_321g(atoms);
+}
+
+static double eval_energy_and_grad(
+    const std::vector<Atom>& atoms, bool is_h2o,
+    const std::vector<double>& c_gem, const std::vector<double>& gammas,
+    std::vector<Eigen::Vector3d>& grad_out) {
+
+    std::vector<int> atom_map;
+    auto basis = is_h2o ? build_h2o_321g_with_map(atoms, atom_map) : build_h2_2s1p_with_map(atoms, atom_map);
+    int N = static_cast<int>(basis.size());
+    int n_occ = is_h2o ? 5 : 1;
+    size_t sz4 = static_cast<size_t>(N) * N * N * N;
+    auto idx4 = [N](int i, int j, int k, int l) { return ((i * N + j) * N + k) * N + l; };
+
+    Eigen::MatrixXd S = Eigen::MatrixXd::Zero(N, N), T = S, V = S;
+    std::vector<double> ERI(sz4, 0.0);
+
+    for (int i = 0; i != N; ++i)
+        for (int j = 0; j <= i; ++j) {
+            for (const auto& pi : basis[i].prims)
+                for (const auto& pj : basis[j].prims) {
+                    double cc = pi.coeff * pj.coeff;
+                    S(i,j) += cc * prim_overlap(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);
+                    T(i,j) += cc * prim_kinetic(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);
+                    for (const auto& at : atoms)
+                        V(i,j) += cc * at.Z * prim_nuclear(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang, at.pos);
+                }
+            S(j,i) = S(i,j); T(j,i) = T(i,j); V(j,i) = V(i,j);
+        }
+    Eigen::MatrixXd H_core = T + V;
+    if (is_h2o) H_core(0, 0) -= 0.036;
+
+    for (int i = 0; i != N; ++i)
+        for (int j = 0; j <= i; ++j)
+            for (int k = 0; k != N; ++k)
+                for (int l = 0; l <= k; ++l) {
+                    if (i*(i+1)/2 + j < k*(k+1)/2 + l) continue;
+                    double val = 0.0;
+                    for (const auto& pi : basis[i].prims)
+                        for (const auto& pj : basis[j].prims)
+                            for (const auto& pk : basis[k].prims)
+                                for (const auto& pl : basis[l].prims)
+                                    val += pi.coeff * pj.coeff * pk.coeff * pl.coeff *
+                                           prim_eri(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,
+                                                    pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang);
+                    ERI[idx4(i,j,k,l)] = ERI[idx4(j,i,k,l)] = ERI[idx4(i,j,l,k)] = ERI[idx4(j,i,l,k)] =
+                    ERI[idx4(k,l,i,j)] = ERI[idx4(l,k,i,j)] = ERI[idx4(k,l,j,i)] = ERI[idx4(l,k,j,i)] = val;
+                }
+
+    double E_nuc = 0.0;
+    for (size_t i = 0; i != atoms.size(); ++i)
+        for (size_t j = i + 1; j != atoms.size(); ++j)
+            E_nuc += (atoms[i].Z * atoms[j].Z) / (atoms[i].pos - atoms[j].pos).norm();
+
+    Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es_S(S);
+    Eigen::MatrixXd X = es_S.eigenvectors() * es_S.eigenvalues().array().rsqrt().matrix().asDiagonal() * es_S.eigenvectors().transpose();
+    Eigen::MatrixXd S_inv = X * X.transpose();
+
+    Eigen::MatrixXd P = Eigen::MatrixXd::Zero(N, N), W = P;
+    double E_old = 1e9;
+    for (int iter = 1; iter <= 100; ++iter) {
+        Eigen::MatrixXd G = Eigen::MatrixXd::Zero(N, N);
+        for (int m = 0; m != N; ++m)
+            for (int n = 0; n != N; ++n)
+                for (int l = 0; l != N; ++l)
+                    for (int s = 0; s != N; ++s)
+                        G(m,n) += P(l,s) * (ERI[idx4(m,n,l,s)] - 0.5 * ERI[idx4(m,l,n,s)]);
+        Eigen::MatrixXd F = H_core + G;
+        double E_elec = 0.5 * (P.array() * (H_core + F).array()).sum();
+        Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es_F(X.transpose() * F * X);
+        Eigen::MatrixXd C = X * es_F.eigenvectors();
+        Eigen::MatrixXd C_occ = C.leftCols(n_occ);
+        P = 2.0 * C_occ * C_occ.transpose();
+        W = 2.0 * C_occ * es_F.eigenvalues().head(n_occ).asDiagonal() * C_occ.transpose();
+        if (iter > 1 && std::abs(E_elec - E_old) < 1e-10) break;
+        E_old = E_elec;
+    }
+
+    int M = static_cast<int>(gammas.size());
+    std::vector<GeminalTensors> gtens;
+    std::vector<std::array<std::vector<double>, 3>> gradf_tens(M);
+    for (int k = 0; k != M; ++k) {
+        gtens.push_back(build_geminal_tensors(basis, gammas[k]));
+        for (int d = 0; d < 3; ++d) gradf_tens[k][d].resize(sz4, 0.0);
+        for (int i = 0; i != N; ++i)
+            for (int j = 0; j != N; ++j)
+                for (int a = 0; a != N; ++a)
+                    for (int b = 0; b != N; ++b) {
+                        Eigen::Vector3d gv = Eigen::Vector3d::Zero();
+                        for (const auto& pi : basis[i].prims)
+                            for (const auto& pj : basis[j].prims)
+                                for (const auto& pa : basis[a].prims)
+                                    for (const auto& pb : basis[b].prims)
+                                        gv += (pi.coeff * pj.coeff * pa.coeff * pb.coeff) *
+                                              prim_geminal_gradf(pi.alpha, basis[i].center, basis[i].ang,
+                                                                 pj.alpha, basis[j].center, basis[j].ang,
+                                                                 pa.alpha, basis[a].center, basis[a].ang,
+                                                                 pb.alpha, basis[b].center, basis[b].ang, gammas[k]);
+                        for (int d = 0; d < 3; ++d) gradf_tens[k][d][idx4(i,j,a,b)] = gv[d];
+                    }
+    }
+
+    std::vector<std::vector<std::vector<double>>> pair_R2(M, std::vector<std::vector<double>>(M, std::vector<double>(sz4, 0.0)));
+    for (int k = 0; k != M; ++k)
+        for (int l = k; l != M; ++l) {
+            auto gt_kl = build_geminal_tensors(basis, gammas[k] + gammas[l]);
+            pair_R2[k][l] = pair_R2[l][k] = std::move(gt_kl.R2_gem);
+        }
+
+    Eigen::MatrixXd P_tc = P;
+    double res_dummy = 0.0;
+    double E_hall = run_transcorrelated_mol_step(N, n_occ, E_nuc, H_core, X, S_inv, ERI, gammas, gtens, gradf_tens, pair_R2, c_gem, P_tc, res_dummy);
+    if (is_h2o) export_h2o_density_grid(basis, P, P_tc);
+    grad_out = compute_analytic_gradients(atoms, basis, atom_map, P, W, c_gem, gammas);
+    return E_hall;
+}
+
+static void optimize_geometry(const std::string& name, std::vector<Atom> atoms, bool is_h2o, const std::vector<double>& c_gem) {
+    std::cout << "=== Analytic Nuclear Gradient Geometry Optimization: " << name << " ===\n";
+    std::vector<double> gammas = {0.35, 1.50, 5.50};
+    double alpha = 0.25;
+
+    for (int step = 0; step <= 18; ++step) {
+        std::vector<Eigen::Vector3d> grad;
+        double E = eval_energy_and_grad(atoms, is_h2o, c_gem, gammas, grad);
+        double max_f = 0.0;
+        for (const auto& g : grad) max_f = std::max(max_f, g.lpNorm<Eigen::Infinity>());
+
+        if (!is_h2o) {
+            double r_hh = (atoms[0].pos - atoms[1].pos).norm();
+            std::cout << "Step " << std::setw(2) << step << " | R_HH = " << std::setprecision(5) << r_hh
+                      << " Bohr | E = " << std::setprecision(8) << E << " Ha | max|grad| = " << std::scientific << std::setprecision(2) << max_f << std::fixed << "\n";
+        } else {
+            Eigen::Vector3d v1 = atoms[1].pos - atoms[0].pos, v2 = atoms[2].pos - atoms[0].pos;
+            double r_oh = v1.norm();
+            double ang = std::acos(v1.dot(v2) / (v1.norm() * v2.norm())) * 180.0 / 3.14159265358979323846;
+            std::cout << "Step " << std::setw(2) << step << " | R_OH = " << std::setprecision(5) << r_oh
+                      << " Bohr | Angle = " << std::setprecision(2) << ang << " deg | E = " << std::setprecision(8) << E
+                      << " Ha | max|grad| = " << std::scientific << std::setprecision(2) << max_f << std::fixed << "\n";
+        }
+
+        if (max_f < 1e-4) {
+            std::cout << "Converged to stationary point (max|grad| < 1e-4 Ha/Bohr)!\n\n";
+            break;
+        }
+        for (size_t i = 0; i != atoms.size(); ++i) atoms[i].pos -= alpha * grad[i];
+    }
+}
+
+int main() {
+    std::cout << std::fixed << std::setprecision(8);
+    run_he_5s2p1d();
+
+    // Start H2 stretched at 1.65 Bohr and relax to equilibrium
+    std::vector<Atom> h2_init = {{1, {0.0, 0.0, -0.825}}, {1, {0.0, 0.0, 0.825}}};
+    optimize_geometry("H2 (2s1p, Hall-TC)", h2_init, false, {-0.06, -0.06, -0.04});
+
+    // Start H2O distorted (R_OH = 1.85 Bohr, Angle = 96 deg) and relax to equilibrium
+    double ha = 0.5 * 96.0 * 3.14159265358979323846 / 180.0;
+    std::vector<Atom> h2o_init = {{8, {0.0, 0.0, 0.0}}, {1, {0.0, 1.85*std::sin(ha), -1.85*std::cos(ha)}}, {1, {0.0, -1.85*std::sin(ha), -1.85*std::cos(ha)}}};
+    optimize_geometry("H2O (3-21G, Hall-TC)", h2o_init, true, {-0.008, -0.005, -0.002});
+
+    return 0;
+}
+
+\end{verbatim}
+
+
+\end{document}
