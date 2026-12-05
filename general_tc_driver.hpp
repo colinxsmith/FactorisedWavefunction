@@ -121,36 +121,103 @@ inline double eval_basis_energy(SimulationConfig& cfg, const std::vector<Atom>& 
     const size_t sz4 = static_cast<size_t>(N)*N*N*N;
     auto idx4 = [N](int i, int j, int k, int l) { return ((i*N + j)*N + k)*N + l; };
 
-    Mat S = Mat::Zero(N, N), T = S, V = S;
-    DVec ERI(sz4, 0.0);
-    for (int i = 0; i != N; ++i)
-        for (int j = 0; j <= i; ++j) {
-            for (const auto& pi : basis[i].prims)
-                for (const auto& pj : basis[j].prims) {
-                    double cc = pi.coeff * pj.coeff;
-                    S(i,j) += cc * prim_overlap(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);
-                    T(i,j) += cc * prim_kinetic(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);
-                    for (const auto& at : atoms)
-                        V(i,j) += cc * at.Z * prim_nuclear(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang, at.pos);
-                }
-            S(j,i) = S(i,j); T(j,i) = T(i,j); V(j,i) = V(i,j);
+    auto bf_equal = [](const BasisFunction& a, const BasisFunction& b) -> bool {
+        if (a.ang != b.ang || a.prims.size() != b.prims.size()) return false;
+        if ((a.center - b.center).squaredNorm() > 1e-28) return false;
+        for (size_t p = 0; p < a.prims.size(); ++p) {
+            if (std::abs(a.prims[p].alpha - b.prims[p].alpha) > 1e-15 ||
+                std::abs(a.prims[p].coeff - b.prims[p].coeff) > 1e-15) return false;
         }
-    for (int i = 0; i != N; ++i)
-        for (int j = 0; j <= i; ++j)
-            for (int k = 0; k != N; ++k)
-                for (int l = 0; l <= k; ++l) {
-                    if (i*(i+1)/2 + j < k*(k+1)/2 + l) continue;
-                    double val = 0.0;
-                    for (const auto& pi : basis[i].prims)
-                        for (const auto& pj : basis[j].prims)
-                            for (const auto& pk : basis[k].prims)
-                                for (const auto& pl : basis[l].prims)
-                                    val += pi.coeff * pj.coeff * pk.coeff * pl.coeff *
-                                           prim_eri(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,
-                                                    pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang);
-                    ERI[idx4(i,j,k,l)] = ERI[idx4(j,i,k,l)] = ERI[idx4(i,j,l,k)] = ERI[idx4(j,i,l,k)] =
-                    ERI[idx4(k,l,i,j)] = ERI[idx4(l,k,i,j)] = ERI[idx4(k,l,j,i)] = ERI[idx4(l,k,j,i)] = val;
+        return true;
+    };
+
+    static std::vector<Atom> c_atoms;
+    static std::vector<BasisFunction> c_basis;
+    static Mat c_S, c_T, c_V;
+    static DVec c_ERI;
+
+    bool atoms_match = (c_atoms.size() == atoms.size() && static_cast<int>(c_basis.size()) == N);
+    if (atoms_match) {
+        for (size_t a = 0; a < atoms.size(); ++a) {
+            if (c_atoms[a].Z != atoms[a].Z || (c_atoms[a].pos - atoms[a].pos).squaredNorm() > 1e-28) {
+                atoms_match = false;
+                break;
+            }
+        }
+    }
+
+    int n_diff = 0, changed_idx = -1;
+    if (atoms_match) {
+        for (int i = 0; i < N; ++i) {
+            if (!bf_equal(c_basis[i], basis[i])) {
+                ++n_diff;
+                changed_idx = i;
+            }
+        }
+    } else {
+        n_diff = N;
+    }
+
+    if (n_diff > 1) {
+        c_S = Mat::Zero(N, N);
+        c_T = Mat::Zero(N, N);
+        c_V = Mat::Zero(N, N);
+        c_ERI.assign(sz4, 0.0);
+    }
+
+    if (n_diff > 0) {
+        for (int i = 0; i != N; ++i) {
+            for (int j = 0; j <= i; ++j) {
+                if (n_diff == 1 && i != changed_idx && j != changed_idx) continue;
+                double s_ij = 0.0, t_ij = 0.0, v_ij = 0.0;
+                for (const auto& pi : basis[i].prims) {
+                    for (const auto& pj : basis[j].prims) {
+                        double cc = pi.coeff * pj.coeff;
+                        s_ij += cc * prim_overlap(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);
+                        t_ij += cc * prim_kinetic(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang);
+                        for (const auto& at : atoms)
+                            v_ij += cc * at.Z * prim_nuclear(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang, at.pos);
+                    }
                 }
+                c_S(i,j) = c_S(j,i) = s_ij;
+                c_T(i,j) = c_T(j,i) = t_ij;
+                c_V(i,j) = c_V(j,i) = v_ij;
+            }
+        }
+
+        const int n_pairs = N * (N + 1) / 2;
+        std::vector<std::pair<int, int>> pairs(n_pairs);
+        for (int i = 0, p = 0; i < N; ++i)
+            for (int j = 0; j <= i; ++j, ++p)
+                pairs[p] = {i, j};
+
+        #pragma omp parallel for schedule(dynamic)
+        for (int ij = 0; ij < n_pairs; ++ij) {
+            int i = pairs[ij].first, j = pairs[ij].second;
+            bool ij_dirty = (n_diff > 1) || (i == changed_idx) || (j == changed_idx);
+            for (int kl = 0; kl <= ij; ++kl) {
+                int k = pairs[kl].first, l = pairs[kl].second;
+                if (!ij_dirty && k != changed_idx && l != changed_idx) continue;
+                double val = 0.0;
+                for (const auto& pi : basis[i].prims)
+                    for (const auto& pj : basis[j].prims)
+                        for (const auto& pk : basis[k].prims)
+                            for (const auto& pl : basis[l].prims)
+                                val += pi.coeff * pj.coeff * pk.coeff * pl.coeff *
+                                       prim_eri(pi.alpha, basis[i].center, basis[i].ang, pj.alpha, basis[j].center, basis[j].ang,
+                                                pk.alpha, basis[k].center, basis[k].ang, pl.alpha, basis[l].center, basis[l].ang);
+                c_ERI[idx4(i,j,k,l)] = c_ERI[idx4(j,i,k,l)] = c_ERI[idx4(i,j,l,k)] = c_ERI[idx4(j,i,l,k)] =
+                c_ERI[idx4(k,l,i,j)] = c_ERI[idx4(l,k,i,j)] = c_ERI[idx4(k,l,j,i)] = c_ERI[idx4(l,k,j,i)] = val;
+            }
+        }
+        c_atoms = atoms;
+        c_basis = basis;
+    }
+
+    const Mat& S = c_S;
+    const Mat& T = c_T;
+    const Mat& V = c_V;
+    const DVec& ERI = c_ERI;
     double E_nuc = 0.0;
     for (size_t i = 0; i != atoms.size(); ++i)
         for (size_t j = i + 1; j != atoms.size(); ++j)
@@ -281,30 +348,46 @@ inline double eval_basis_energy(SimulationConfig& cfg, const std::vector<Atom>& 
             });
         }
         if (macro_opt && cfg.optimize_L && use_sl) {
+            const auto& grd = get_cached_becke_grid(atoms, 40);
+            const Eigen::Index ng = static_cast<Eigen::Index>(grd.size());
+            Mat Xg(ng, N), dXg(ng, N), dYg(ng, N), dZg(ng, N);
+            Eigen::VectorXd vn_vec(ng);
+            #pragma omp parallel for schedule(static)
+            for (Eigen::Index g = 0; g < ng; ++g) {
+                for (int m = 0; m < N; ++m) {
+                    double v; Vec3 dv;
+                    eval_bf_and_grad(basis[m], grd[g].r, v, dv);
+                    Xg(g, m) = v; dXg(g, m) = dv.x(); dYg(g, m) = dv.y(); dZg(g, m) = dv.z();
+                }
+                double vn = 0.0;
+                for (size_t A = 0; A < atoms.size(); ++A)
+                    vn -= atoms[A].Z / std::max(1e-10, (grd[g].r - atoms[A].pos).norm());
+                vn_vec(g) = vn;
+            }
             optimise_slater_exponents_general(atoms, [&]() {
-                auto grd = build_becke_grid(atoms, 40);
-                Mat S_u = Mat::Zero(N, N), H_u = S_u;
-                DVec chi(N); std::vector<Vec3> dchi(N);
-                for (const auto& gp : grd) {
+                Eigen::VectorXd w_e2u(ng), w_ux(ng), w_uy(ng), w_uz(ng), w_diag(ng);
+                #pragma omp parallel for schedule(static)
+                for (Eigen::Index g = 0; g < ng; ++g) {
                     double u = 0.0; Vec3 gu = Vec3::Zero();
                     for (size_t A = 0; A < atoms.size(); ++A) {
-                        Vec3 dR = gp.r - atoms[A].pos; double rA = dR.norm();
+                        Vec3 dR = grd[g].r - atoms[A].pos; double rA = dR.norm();
                         double eA = std::exp(-L.a[A] * rA); u += L.c[A] * eA;
                         if (rA > 1e-12) gu += (-L.c[A] * L.a[A] * eA / rA) * dR;
                     }
-                    double e2u = std::exp(2.0 * u);
-                    for (int m = 0; m < N; ++m) eval_bf_and_grad(basis[m], gp.r, chi[m], dchi[m]);
-                    for (int m = 0; m < N; ++m) {
-                        Vec3 gm = dchi[m] + chi[m] * gu;
-                        for (int n = 0; n < N; ++n) {
-                            Vec3 gn = dchi[n] + chi[n] * gu;
-                            double vn = 0.0;
-                            for (size_t A = 0; A < atoms.size(); ++A) vn -= atoms[A].Z / std::max(1e-10, (gp.r - atoms[A].pos).norm());
-                            S_u(m,n) += gp.weight * e2u * chi[m] * chi[n];
-                            H_u(m,n) += gp.weight * e2u * (0.5 * gm.dot(gn) + vn * chi[m] * chi[n]);
-                        }
-                    }
+                    double we = grd[g].weight * std::exp(2.0 * u);
+                    w_e2u(g)  = we;
+                    w_ux(g)   = we * gu.x();
+                    w_uy(g)   = we * gu.y();
+                    w_uz(g)   = we * gu.z();
+                    w_diag(g) = we * (0.5 * gu.squaredNorm() + vn_vec(g));
                 }
+                Mat S_u = Xg.transpose() * (w_e2u.asDiagonal() * Xg);
+                Mat H_u = Xg.transpose() * (w_diag.asDiagonal() * Xg)
+                        + 0.5 * (dXg.transpose() * (w_e2u.asDiagonal() * dXg)
+                               + dYg.transpose() * (w_e2u.asDiagonal() * dYg)
+                               + dZg.transpose() * (w_e2u.asDiagonal() * dZg));
+                Mat cross = Xg.transpose() * (w_ux.asDiagonal() * dXg + w_uy.asDiagonal() * dYg + w_uz.asDiagonal() * dZg);
+                H_u += 0.5 * (cross + cross.transpose());
                 Eigen::GeneralizedSelfAdjointEigenSolver<Mat> es(H_u, S_u);
                 Mat Pu = 2.0 * es.eigenvectors().leftCols(n_occ) * es.eigenvectors().leftCols(n_occ).transpose();
                 Eigen::SelfAdjointEigenSolver<Mat> esu(S_u);

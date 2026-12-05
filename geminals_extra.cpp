@@ -1,12 +1,75 @@
 #include "geminals.hpp"
 #include <cmath>
+#include <utility>
 
 constexpr double PI = 3.14159265358979323846;
 
-// Exact 2-electron Gaussian-geminal nuclear attraction:
-// < a(1) b(2) | exp(-gamma r12^2) / |r1 - C_nuc| | c(1) d(2) >
-// Integrating out electron 2 analytically leaves a single 1-electron Gaussian on center Q
-// with reduced exponent q_eff = q * gamma / (q + gamma)!
+static inline void build_hermite_1d_local(int tmax, int umax, double p, double q,
+                                          double gamma, double Px, double Qx,
+                                          double H_tab[8][8]) {
+    double denom = p * q + gamma * (p + q);
+    double alpha = (p * q * gamma) / denom;
+    double PQ = Px - Qx;
+    double I00 = (PI / std::sqrt(denom)) * std::exp(-alpha * PQ * PQ);
+
+    int nmax = tmax + umax;
+    double H[16];
+    H[0] = I00;
+    if (nmax >= 1) {
+        double c = -2.0 * alpha;
+        H[1] = c * PQ * I00;
+        for (int k = 2; k <= nmax; ++k) {
+            H[k] = c * PQ * H[k - 1] + (k - 1) * c * H[k - 2];
+        }
+    }
+    for (int t = 0; t <= tmax; ++t) {
+        for (int u = 0; u <= umax; ++u) {
+            double sgn = (u % 2 == 0) ? 1.0 : -1.0;
+            H_tab[t][u] = sgn * H[t + u];
+        }
+    }
+}
+
+static inline double eval_1d_ovlp_local(int la_d, int lc_d, double AC_d, double a, double c,
+                                        int lb_d, int ld_d, double BD_d, double b, double d,
+                                        const double H_tab[8][8]) {
+    double E1[8], E2[8];
+    int tmax = la_d + lc_d, umax = lb_d + ld_d;
+    for (int t = 0; t <= tmax; ++t) E1[t] = E_coeff(la_d, lc_d, t, AC_d, a, c);
+    for (int u = 0; u <= umax; ++u) E2[u] = E_coeff(lb_d, ld_d, u, BD_d, b, d);
+    double sum = 0.0;
+    for (int t = 0; t <= tmax; ++t) {
+        if (std::abs(E1[t]) < 1e-16) continue;
+        double row = 0.0;
+        for (int u = 0; u <= umax; ++u) row += E2[u] * H_tab[t][u];
+        sum += E1[t] * row;
+    }
+    return sum;
+}
+
+static inline int hermite_terms_1d(int u, double q_eff, std::pair<int, double> out[2]) {
+    if (u == 0) {
+        out[0] = {0, 1.0};
+        return 1;
+    }
+    if (u == 1) {
+        out[0] = {1, 2.0 * q_eff};
+        return 1;
+    }
+    out[0] = {2, 4.0 * q_eff * q_eff};
+    out[1] = {0, -2.0 * q_eff};
+    return 2;
+}
+
+static inline double pow_int(double x, int n) {
+    if (n == 0) return 1.0;
+    if (n == 1) return x;
+    if (n == 2) return x * x;
+    double r = 1.0;
+    for (int i = 0; i < n; ++i) r *= x;
+    return r;
+}
+
 static double exact_geminal_nuc1(
     double a, const Eigen::Vector3d& A, const std::array<int, 3>& la,
     double b, const Eigen::Vector3d& B, const std::array<int, 3>& lb,
@@ -20,68 +83,71 @@ static double exact_geminal_nuc1(
     double q_eff = (q * gamma) / (q + gamma);
     double pre2 = std::pow(PI / (q + gamma), 1.5);
 
-    // Electron 2 Hermite expansion: only u=v=w=0 contributes when integrated over all r2 for s-orbitals,
-    // and for p-orbitals (u+v+w <= 2), d/dQx converts to derivatives on electron 1!
-    // Using exact analytical 3-center overlap + Boys integral:
+    double c_tot = c + q_eff;
+    Eigen::Vector3d C_tot = (c * C + q_eff * Q) / c_tot;
+    double k_cq = std::exp(-(c * q_eff / c_tot) * (C - Q).squaredNorm());
+    Eigen::Vector3d dC = C_tot - C;
+    Eigen::Vector3d dQ = C_tot - Q;
+
+    int umax = lb[0] + ld[0], vmax = lb[1] + ld[1], wmax = lb[2] + ld[2];
+    double Ex2_arr[8], Ey2_arr[8], Ez2_arr[8];
+    for (int u = 0; u <= umax; ++u) Ex2_arr[u] = E_coeff(lb[0], ld[0], u, BD.x(), b, d);
+    for (int v = 0; v <= vmax; ++v) Ey2_arr[v] = E_coeff(lb[1], ld[1], v, BD.y(), b, d);
+    for (int w = 0; w <= wmax; ++w) Ez2_arr[w] = E_coeff(lb[2], ld[2], w, BD.z(), b, d);
+
     double total = 0.0;
-    for (int u = 0; u <= lb[0] + ld[0]; ++u) {
-        double Ex2 = E_coeff(lb[0], ld[0], u, BD.x(), b, d);
+    std::pair<int, double> tx[2], ty[2], tz[2];
+
+    for (int u = 0; u <= umax; ++u) {
+        double Ex2 = Ex2_arr[u];
         if (std::abs(Ex2) < 1e-16) continue;
-        for (int v = 0; v <= lb[1] + ld[1]; ++v) {
-            double Ey2 = E_coeff(lb[1], ld[1], v, BD.y(), b, d);
-            if (std::abs(Ey2) < 1e-16) continue;
-            for (int w = 0; w <= lb[2] + ld[2]; ++w) {
-                double Ez2 = E_coeff(lb[2], ld[2], w, BD.z(), b, d);
-                double E2 = Ex2 * Ey2 * Ez2;
+        int nx = hermite_terms_1d(u, q_eff, tx);
+
+        for (int v = 0; v <= vmax; ++v) {
+            double Exy2 = Ex2 * Ey2_arr[v];
+            if (std::abs(Exy2) < 1e-16) continue;
+            int ny = hermite_terms_1d(v, q_eff, ty);
+
+            for (int w = 0; w <= wmax; ++w) {
+                double E2 = Exy2 * Ez2_arr[w];
                 if (std::abs(E2) < 1e-16) continue;
+                int nz = hermite_terms_1d(w, q_eff, tz);
 
-                // Derivative operator (-d/dQx)^u (-d/dQy)^v (-d/dQz)^w acting on exp(-q_eff |r1 - Q|^2)
-                // equals Hermite polynomial H_{u,v,w}(q_eff, r1 - Q) * exp(-q_eff |r1 - Q|^2),
-                // which is identical to a primitive Gaussian at Q with exponent q_eff and angular momentum {u,v,w}
-                // up to lower-order terms when u,v,w == 2:
-                auto eval_with_ang2 = [&](std::array<int, 3> ang_q, double scale) {
-                    // Product of |c> and |q_eff, Q, ang_q> gives a combined Gaussian on electron 1:
-                    double c_tot = c + q_eff;
-                    Eigen::Vector3d C_tot = (c * C + q_eff * Q) / c_tot;
-                    double k_cq = std::exp(-(c * q_eff / c_tot) * (C - Q).squaredNorm());
-                    Eigen::Vector3d dC = C_tot - C;
-                    Eigen::Vector3d dQ = C_tot - Q;
+                for (int ix = 0; ix < nx; ++ix) {
+                    int px = tx[ix].first;
+                    double sx = tx[ix].second;
+                    for (int iy = 0; iy < ny; ++iy) {
+                        int py = ty[iy].first;
+                        double sxy = sx * ty[iy].second;
+                        for (int iz = 0; iz < nz; ++iz) {
+                            int pz = tz[iz].first;
+                            double scale = sxy * tz[iz].second;
 
-                    double sub = 0.0;
-                    for (int icx = 0; icx <= lc[0]; ++icx)
-                    for (int iqx = 0; iqx <= ang_q[0]; ++iqx) {
-                        double fx = ((icx == lc[0]) ? 1.0 : dC.x()) * std::pow(dQ.x(), ang_q[0] - iqx);
-                        for (int icy = 0; icy <= lc[1]; ++icy)
-                        for (int iqy = 0; iqy <= ang_q[1]; ++iqy) {
-                            double fy = ((icy == lc[1]) ? 1.0 : dC.y()) * std::pow(dQ.y(), ang_q[1] - iqy);
-                            for (int icz = 0; icz <= lc[2]; ++icz)
-                            for (int iqz = 0; iqz <= ang_q[2]; ++iqz) {
-                                double fz = ((icz == lc[2]) ? 1.0 : dC.z()) * std::pow(dQ.z(), ang_q[2] - iqz);
-                                std::array<int, 3> l_comb = {icx + iqx, icy + iqy, icz + iqz};
-                                // -prim_nuclear returns < a | +1/|r1 - C_nuc| | c_tot >
-                                sub += fx * fy * fz * (-prim_nuclear(a, A, la, c_tot, C_tot, l_comb, C_nuc));
+                            double sub = 0.0;
+                            for (int icx = 0; icx <= lc[0]; ++icx) {
+                                double dcx = (icx == lc[0]) ? 1.0 : dC.x();
+                                for (int iqx = 0; iqx <= px; ++iqx) {
+                                    double fx = dcx * pow_int(dQ.x(), px - iqx);
+                                    for (int icy = 0; icy <= lc[1]; ++icy) {
+                                        double dcy = (icy == lc[1]) ? 1.0 : dC.y();
+                                        for (int iqy = 0; iqy <= py; ++iqy) {
+                                            double fxy = fx * dcy * pow_int(dQ.y(), py - iqy);
+                                            for (int icz = 0; icz <= lc[2]; ++icz) {
+                                                double dcz = (icz == lc[2]) ? 1.0 : dC.z();
+                                                for (int iqz = 0; iqz <= pz; ++iqz) {
+                                                    double fxyz = fxy * dcz * pow_int(dQ.z(), pz - iqz);
+                                                    std::array<int, 3> l_comb = {icx + iqx, icy + iqy, icz + iqz};
+                                                    sub += fxyz * (-prim_nuclear(a, A, la, c_tot, C_tot, l_comb, C_nuc));
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
+                            total += E2 * pre2 * scale * k_cq * sub;
                         }
                     }
-                    total += E2 * pre2 * scale * k_cq * sub;
-                };
-
-                // Map Hermite indices (u,v,w) (each <= 2 for s,p basis) to Cartesian powers of (r1 - Q):
-                // H_0(x) = 1; H_1(x) = 2*q_eff*x; H_2(x) = 4*q_eff^2*x^2 - 2*q_eff
-                std::vector<std::pair<int, double>> tx = (u == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}
-                    : (u == 1) ? std::vector<std::pair<int,double>>{{1, 2.0 * q_eff}}
-                    : std::vector<std::pair<int,double>>{{2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};
-                std::vector<std::pair<int, double>> ty = (v == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}
-                    : (v == 1) ? std::vector<std::pair<int,double>>{{1, 2.0 * q_eff}}
-                    : std::vector<std::pair<int,double>>{{2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};
-                std::vector<std::pair<int, double>> tz = (w == 0) ? std::vector<std::pair<int,double>>{{0, 1.0}}
-                    : (w == 1) ? std::vector<std::pair<int,double>>{{1, 2.0 * q_eff}}
-                    : std::vector<std::pair<int,double>>{{2, 4.0 * q_eff * q_eff}, {0, -2.0 * q_eff}};
-
-                for (auto [px, sx] : tx)
-                    for (auto [py, sy] : ty)
-                        for (auto [pz, sz] : tz)
-                            eval_with_ang2({px, py, pz}, sx * sy * sz);
+                }
             }
         }
     }
@@ -95,25 +161,46 @@ double prim_geminal_hcore(
     double d, const Eigen::Vector3d& D, const std::array<int, 3>& ld,
     double gamma, const std::vector<Atom>& atoms) {
 
+    double p = a + c, q = b + d;
+    Eigen::Vector3d P = (a * A + c * C) / p;
+    Eigen::Vector3d Q = (b * B + d * D) / q;
+    Eigen::Vector3d AC = A - C, BD = B - D;
+
+    double I0[3];
+    double H_tab[3][8][8];
+    for (int dir = 0; dir < 3; ++dir) {
+        build_hermite_1d_local(la[dir] + lc[dir] + 2, lb[dir] + ld[dir] + 2,
+                               p, q, gamma, P[dir], Q[dir], H_tab[dir]);
+        I0[dir] = eval_1d_ovlp_local(la[dir], lc[dir], AC[dir], a, c,
+                                     lb[dir], ld[dir], BD[dir], b, d, H_tab[dir]);
+    }
+    double S_tot = I0[0] * I0[1] * I0[2];
+
     double T1 = 0.0, T2 = 0.0;
     for (int dir = 0; dir < 3; ++dir) {
+        double other = (dir == 0) ? (I0[1] * I0[2])
+                     : (dir == 1) ? (I0[0] * I0[2])
+                                  : (I0[0] * I0[1]);
+
         int l1 = lc[dir];
-        auto lc_p2 = lc; lc_p2[dir] += 2;
-        double t1 = -2.0 * c * (2 * l1 + 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc,    d, D, ld, gamma)
-                  +  4.0 * c * c            * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_p2, d, D, ld, gamma);
+        double i1_p2 = eval_1d_ovlp_local(la[dir], l1 + 2, AC[dir], a, c,
+                                          lb[dir], ld[dir], BD[dir], b, d, H_tab[dir]);
+        double t1 = -2.0 * c * (2 * l1 + 1) * S_tot + 4.0 * c * c * other * i1_p2;
         if (l1 >= 2) {
-            auto lc_m2 = lc; lc_m2[dir] -= 2;
-            t1 += l1 * (l1 - 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc_m2, d, D, ld, gamma);
+            double i1_m2 = eval_1d_ovlp_local(la[dir], l1 - 2, AC[dir], a, c,
+                                              lb[dir], ld[dir], BD[dir], b, d, H_tab[dir]);
+            t1 += l1 * (l1 - 1) * other * i1_m2;
         }
         T1 += -0.5 * t1;
 
         int l2 = ld[dir];
-        auto ld_p2 = ld; ld_p2[dir] += 2;
-        double t2 = -2.0 * d * (2 * l2 + 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld,    gamma)
-                  +  4.0 * d * d            * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld_p2, gamma);
+        double i2_p2 = eval_1d_ovlp_local(la[dir], lc[dir], AC[dir], a, c,
+                                          lb[dir], l2 + 2,  BD[dir], b, d, H_tab[dir]);
+        double t2 = -2.0 * d * (2 * l2 + 1) * S_tot + 4.0 * d * d * other * i2_p2;
         if (l2 >= 2) {
-            auto ld_m2 = ld; ld_m2[dir] -= 2;
-            t2 += l2 * (l2 - 1) * prim_geminal_overlap(a, A, la, b, B, lb, c, C, lc, d, D, ld_m2, gamma);
+            double i2_m2 = eval_1d_ovlp_local(la[dir], lc[dir], AC[dir], a, c,
+                                              lb[dir], l2 - 2,  BD[dir], b, d, H_tab[dir]);
+            t2 += l2 * (l2 - 1) * other * i2_m2;
         }
         T2 += -0.5 * t2;
     }

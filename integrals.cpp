@@ -1,5 +1,7 @@
 #include "integrals.hpp"
 #include <cmath>
+#include <algorithm>
+#include <vector>
 
 constexpr double PI = 3.14159265358979323846;
 
@@ -35,18 +37,39 @@ void BasisFunction::normalize() {
     for (auto& p : prims) p.coeff *= inv_sqrt;
 }
 
+static inline void boys_array(int m_max, double T, double* F) {
+    if (T < 1e-12) {
+        for (int m = 0; m <= m_max; ++m) {
+            F[m] = 1.0 / (2.0 * m + 1.0) - T / (2.0 * m + 3.0);
+        }
+        return;
+    }
+    if (T > 36.0) {
+        F[0] = 0.5 * std::sqrt(PI / T);
+        double inv_2T = 0.5 / T;
+        for (int m = 0; m < m_max; ++m) {
+            F[m + 1] = (2.0 * m + 1.0) * inv_2T * F[m];
+        }
+        return;
+    }
+    double exp_neg_T = std::exp(-T);
+    int k_start = m_max + static_cast<int>(1.45 * T) + 14;
+    double f = 0.0;
+    for (int k = k_start; k >= 0; --k) {
+        f = (2.0 * T * f + exp_neg_T) / (2.0 * k + 1.0);
+        if (k <= m_max) F[k] = f;
+    }
+}
+
 double boys(int m, double T) {
-    if (T < 1e-12) return 1.0 / (2.0 * m + 1.0) - T / (2.0 * m + 3.0);
-    if (T > 30.0) {
-        double df = 1.0;
-        for (int i = 1; i <= 2 * m - 1; i += 2) df *= i;
-        return df * std::sqrt(PI / std::pow(T, 2 * m + 1)) / std::pow(2.0, m + 1);
+    double buf[32];
+    if (m < 32) {
+        boys_array(m, T, buf);
+        return buf[m];
     }
-    double F = 0.0, exp_neg_T = std::exp(-T);
-    for (int k = m + 25; k >= m; --k) {
-        F = (2.0 * T * F + exp_neg_T) / (2.0 * k + 1.0);
-    }
-    return F;
+    std::vector<double> v(m + 1);
+    boys_array(m, T, v.data());
+    return v[m];
 }
 
 double E_coeff(int i, int j, int t, double Qx, double a, double b) {
@@ -63,22 +86,24 @@ double E_coeff(int i, int j, int t, double Qx, double a, double b) {
          + (t + 1)           * E_coeff(i, j - 1, t + 1, Qx, a, b);
 }
 
-static double R_hermite(int t, int u, int v, int n, double p, const Eigen::Vector3d& PC) {
+static inline double R_hermite_fast(int t, int u, int v, int n, double p,
+                                    const Eigen::Vector3d& PC, const double* F,
+                                    const double* neg2p_pow) {
     if (t == 0 && u == 0 && v == 0) {
-        return std::pow(-2.0 * p, n) * boys(n, p * PC.squaredNorm());
+        return neg2p_pow[n] * F[n];
     }
     if (t > 0) {
-        double val = PC.x() * R_hermite(t - 1, u, v, n + 1, p, PC);
-        if (t > 1) val += (t - 1) * R_hermite(t - 2, u, v, n + 1, p, PC);
+        double val = PC.x() * R_hermite_fast(t - 1, u, v, n + 1, p, PC, F, neg2p_pow);
+        if (t > 1) val += (t - 1) * R_hermite_fast(t - 2, u, v, n + 1, p, PC, F, neg2p_pow);
         return val;
     }
     if (u > 0) {
-        double val = PC.y() * R_hermite(0, u - 1, v, n + 1, p, PC);
-        if (u > 1) val += (u - 1) * R_hermite(0, u - 2, v, n + 1, p, PC);
+        double val = PC.y() * R_hermite_fast(0, u - 1, v, n + 1, p, PC, F, neg2p_pow);
+        if (u > 1) val += (u - 1) * R_hermite_fast(0, u - 2, v, n + 1, p, PC, F, neg2p_pow);
         return val;
     }
-    double val = PC.z() * R_hermite(0, 0, v - 1, n + 1, p, PC);
-    if (v > 1) val += (v - 1) * R_hermite(0, 0, v - 2, n + 1, p, PC);
+    double val = PC.z() * R_hermite_fast(0, 0, v - 1, n + 1, p, PC, F, neg2p_pow);
+    if (v > 1) val += (v - 1) * R_hermite_fast(0, 0, v - 2, n + 1, p, PC, F, neg2p_pow);
     return val;
 }
 
@@ -110,13 +135,25 @@ double prim_nuclear(double a, const Eigen::Vector3d& A, const std::array<int, 3>
                     const Eigen::Vector3d& C) {
     double p = a + b;
     Eigen::Vector3d PC = (a * A + b * B) / p - C, Q = A - B;
+    int tmax = la[0] + lb[0], umax = la[1] + lb[1], vmax = la[2] + lb[2];
+    int nmax = tmax + umax + vmax;
+
+    double F[24], neg2p_pow[24];
+    boys_array(nmax, p * PC.squaredNorm(), F);
+    neg2p_pow[0] = 1.0;
+    for (int n = 1; n <= nmax; ++n) neg2p_pow[n] = neg2p_pow[n - 1] * (-2.0 * p);
+
+    double Ex[9], Ey[9], Ez[9];
+    for (int t = 0; t <= tmax; ++t) Ex[t] = E_coeff(la[0], lb[0], t, Q.x(), a, b);
+    for (int u = 0; u <= umax; ++u) Ey[u] = E_coeff(la[1], lb[1], u, Q.y(), a, b);
+    for (int v = 0; v <= vmax; ++v) Ez[v] = E_coeff(la[2], lb[2], v, Q.z(), a, b);
+
     double val = 0.0;
-    for (int t = 0; t <= la[0] + lb[0]; ++t) {
-        double Ex = E_coeff(la[0], lb[0], t, Q.x(), a, b);
-        for (int u = 0; u <= la[1] + lb[1]; ++u) {
-            double Ey = E_coeff(la[1], lb[1], u, Q.y(), a, b);
-            for (int v = 0; v <= la[2] + lb[2]; ++v) {
-                val += Ex * Ey * E_coeff(la[2], lb[2], v, Q.z(), a, b) * R_hermite(t, u, v, 0, p, PC);
+    for (int t = 0; t <= tmax; ++t) {
+        for (int u = 0; u <= umax; ++u) {
+            double Exy = Ex[t] * Ey[u];
+            for (int v = 0; v <= vmax; ++v) {
+                val += Exy * Ez[v] * R_hermite_fast(t, u, v, 0, p, PC, F, neg2p_pow);
             }
         }
     }
@@ -131,23 +168,39 @@ double prim_eri(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la
     Eigen::Vector3d PQ = (a * A + b * B) / p - (c * C + d * D) / q;
     Eigen::Vector3d AB = A - B, CD = C - D;
 
+    int tmax1 = la[0] + lb[0], umax1 = la[1] + lb[1], vmax1 = la[2] + lb[2];
+    int tmax2 = lc[0] + ld[0], umax2 = lc[1] + ld[1], vmax2 = lc[2] + ld[2];
+    int nmax = tmax1 + tmax2 + umax1 + umax2 + vmax1 + vmax2;
+
+    double F[24], neg2p_pow[24];
+    boys_array(nmax, alpha * PQ.squaredNorm(), F);
+    neg2p_pow[0] = 1.0;
+    for (int n = 1; n <= nmax; ++n) neg2p_pow[n] = neg2p_pow[n - 1] * (-2.0 * alpha);
+
+    double Ex1[9], Ey1[9], Ez1[9], Ex2[9], Ey2[9], Ez2[9];
+    for (int t = 0; t <= tmax1; ++t) Ex1[t] = E_coeff(la[0], lb[0], t, AB.x(), a, b);
+    for (int u = 0; u <= umax1; ++u) Ey1[u] = E_coeff(la[1], lb[1], u, AB.y(), a, b);
+    for (int v = 0; v <= vmax1; ++v) Ez1[v] = E_coeff(la[2], lb[2], v, AB.z(), a, b);
+    for (int tau = 0; tau <= tmax2; ++tau) Ex2[tau] = E_coeff(lc[0], ld[0], tau, CD.x(), c, d);
+    for (int nu = 0; nu <= umax2; ++nu) Ey2[nu] = E_coeff(lc[1], ld[1], nu, CD.y(), c, d);
+    for (int phi = 0; phi <= vmax2; ++phi) Ez2[phi] = E_coeff(lc[2], ld[2], phi, CD.z(), c, d);
+
     double val = 0.0;
-    for (int t = 0; t <= la[0] + lb[0]; ++t) {
-        double Ex1 = E_coeff(la[0], lb[0], t, AB.x(), a, b);
-        for (int u = 0; u <= la[1] + lb[1]; ++u) {
-            double Ey1 = E_coeff(la[1], lb[1], u, AB.y(), a, b);
-            for (int v = 0; v <= la[2] + lb[2]; ++v) {
-                double E1 = Ex1 * Ey1 * E_coeff(la[2], lb[2], v, AB.z(), a, b);
+    for (int t = 0; t <= tmax1; ++t) {
+        for (int u = 0; u <= umax1; ++u) {
+            double Exy1 = Ex1[t] * Ey1[u];
+            for (int v = 0; v <= vmax1; ++v) {
+                double E1 = Exy1 * Ez1[v];
                 if (std::abs(E1) < 1e-15) continue;
-                for (int tau = 0; tau <= lc[0] + ld[0]; ++tau) {
-                    double Ex2 = E_coeff(lc[0], ld[0], tau, CD.x(), c, d);
-                    for (int nu = 0; nu <= lc[1] + ld[1]; ++nu) {
-                        double Ey2 = E_coeff(lc[1], ld[1], nu, CD.y(), c, d);
-                        for (int phi = 0; phi <= lc[2] + ld[2]; ++phi) {
-                            double E2 = Ex2 * Ey2 * E_coeff(lc[2], ld[2], phi, CD.z(), c, d);
+                for (int tau = 0; tau <= tmax2; ++tau) {
+                    for (int nu = 0; nu <= umax2; ++nu) {
+                        double Exy2 = Ex2[tau] * Ey2[nu];
+                        for (int phi = 0; phi <= vmax2; ++phi) {
+                            double E2 = Exy2 * Ez2[phi];
                             if (std::abs(E2) < 1e-15) continue;
                             double sgn = ((tau + nu + phi) % 2 == 0) ? 1.0 : -1.0;
-                            val += E1 * E2 * sgn * R_hermite(t + tau, u + nu, v + phi, 0, alpha, PQ);
+                            val += E1 * E2 * sgn * R_hermite_fast(
+                                t + tau, u + nu, v + phi, 0, alpha, PQ, F, neg2p_pow);
                         }
                     }
                 }
@@ -156,4 +209,3 @@ double prim_eri(double a, const Eigen::Vector3d& A, const std::array<int, 3>& la
     }
     return val * (2.0 * std::pow(PI, 2.5)) / (p * q * std::sqrt(p + q));
 }
-

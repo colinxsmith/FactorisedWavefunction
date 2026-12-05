@@ -85,10 +85,11 @@ inline std::vector<AngPt> get_lebedev_50() {
 inline double becke_weight(size_t target, const Eigen::Vector3d& r, const std::vector<Atom>& atoms) {
     const size_t n = atoms.size();
     if (n == 1) return 1.0;
-    std::vector<double> dist(n);
-    for (size_t A = 0; A < n; ++A) dist[A] = (r - atoms[A].pos).norm();
-
-    std::vector<double> P(n, 1.0);
+    double dist[32], P[32];
+    for (size_t A = 0; A < n; ++A) {
+        dist[A] = (r - atoms[A].pos).norm();
+        P[A] = 1.0;
+    }
     for (size_t A = 0; A < n; ++A) {
         for (size_t B = 0; B < n; ++B) {
             if (A == B) continue;
@@ -98,15 +99,31 @@ inline double becke_weight(size_t target, const Eigen::Vector3d& r, const std::v
         }
     }
     double sumP = 0.0;
-    for (double p : P) sumP += p;
+    for (size_t A = 0; A < n; ++A) sumP += P[A];
     return (sumP > 1e-30) ? (P[target] / sumP) : 0.0;
 }
 
-inline std::vector<GridPoint> build_becke_grid(const std::vector<Atom>& atoms, int n_rad = 60) {
+inline const std::vector<GridPoint>& get_cached_becke_grid(const std::vector<Atom>& atoms, int n_rad = 60) {
+    static std::vector<Atom> cached_atoms;
+    static int cached_nrad = -1;
+    static std::vector<GridPoint> cached_grid;
+
+    bool same = (cached_nrad == n_rad && cached_atoms.size() == atoms.size());
+    if (same) {
+        for (size_t i = 0; i < atoms.size(); ++i) {
+            if (cached_atoms[i].Z != atoms[i].Z ||
+                (cached_atoms[i].pos - atoms[i].pos).squaredNorm() > 1e-28) {
+                same = false;
+                break;
+            }
+        }
+    }
+    if (same) return cached_grid;
+
     const auto ang = get_lebedev_50();
     const double four_pi = 4.0 * M_PI;
-    std::vector<GridPoint> grid;
-    grid.reserve(atoms.size() * n_rad * ang.size());
+    cached_grid.clear();
+    cached_grid.reserve(atoms.size() * n_rad * ang.size());
 
     for (size_t A = 0; A < atoms.size(); ++A) {
         double R_scale = (atoms[A].Z == 1) ? 0.65 : 1.15;
@@ -119,11 +136,17 @@ inline std::vector<GridPoint> build_becke_grid(const std::vector<Atom>& atoms, i
             for (const auto& ap : ang) {
                 Eigen::Vector3d r = atoms[A].pos + r_rad * Eigen::Vector3d(ap.x, ap.y, ap.z);
                 double w = becke_weight(A, r, atoms) * w_rad * four_pi * ap.w;
-                if (w > 1e-16) grid.push_back({r, w});
+                if (w > 1e-16) cached_grid.push_back({r, w});
             }
         }
     }
-    return grid;
+    cached_atoms = atoms;
+    cached_nrad = n_rad;
+    return cached_grid;
+}
+
+inline std::vector<GridPoint> build_becke_grid(const std::vector<Atom>& atoms, int n_rad = 60) {
+    return get_cached_becke_grid(atoms, n_rad);
 }
 
 inline void eval_bf_and_grad(
@@ -172,20 +195,28 @@ inline Eigen::MatrixXd build_slater_H_core(
     L.sync_cusp(atoms);
 
     const int N = static_cast<int>(basis.size());
-    const auto grid = build_becke_grid(atoms, n_rad);
-    const size_t ngrid = grid.size();
+    const auto& grid = get_cached_becke_grid(atoms, n_rad);
+    const Eigen::Index ngrid = static_cast<Eigen::Index>(grid.size());
 
-    Eigen::MatrixXd H_tc = T;
-    std::vector<double> chi(ngrid * N, 0.0);
-    std::vector<Eigen::Vector3d> dchi(ngrid * N);
+    Eigen::MatrixXd X(ngrid, N);
+    Eigen::MatrixXd dX(ngrid, N), dY(ngrid, N), dZ(ngrid, N);
+    Eigen::VectorXd wV(ngrid), wUx(ngrid), wUy(ngrid), wUz(ngrid);
 
-    for (size_t g = 0; g < ngrid; ++g)
-        for (int mu = 0; mu < N; ++mu)
-            eval_bf_and_grad(basis[mu], grid[g].r, chi[g * N + mu], dchi[g * N + mu]);
-
-    for (size_t g = 0; g < ngrid; ++g) {
+    #pragma omp parallel for schedule(static)
+    for (Eigen::Index g = 0; g < ngrid; ++g) {
         const auto& r = grid[g].r;
         const double w = grid[g].weight;
+
+        for (int mu = 0; mu < N; ++mu) {
+            double v;
+            Eigen::Vector3d dv;
+            eval_bf_and_grad(basis[mu], r, v, dv);
+            X(g, mu)  = v;
+            dX(g, mu) = dv.x();
+            dY(g, mu) = dv.y();
+            dZ(g, mu) = dv.z();
+        }
+
         double V_scalar = 0.0;
         Eigen::Vector3d grad_u = Eigen::Vector3d::Zero();
 
@@ -204,14 +235,15 @@ inline Eigen::MatrixXd build_slater_H_core(
         }
         V_scalar -= 0.5 * grad_u.squaredNorm();
 
-        for (int mu = 0; mu < N; ++mu) {
-            double c_mu = w * chi[g * N + mu];
-            for (int nu = 0; nu < N; ++nu) {
-                double drift = -grad_u.dot(dchi[g * N + nu]);
-                H_tc(mu, nu) += c_mu * (V_scalar * chi[g * N + nu] + drift);
-            }
-        }
+        wV(g)  = w * V_scalar;
+        wUx(g) = -w * grad_u.x();
+        wUy(g) = -w * grad_u.y();
+        wUz(g) = -w * grad_u.z();
     }
+
+    Eigen::MatrixXd H_tc = T;
+    H_tc.noalias() += X.transpose() * (wV.asDiagonal() * X);
+    H_tc.noalias() += X.transpose() * (wUx.asDiagonal() * dX + wUy.asDiagonal() * dY + wUz.asDiagonal() * dZ);
     return H_tc;
 }
 // Adjust nuclear gradient: replace bare V_nuc derivative with exact Slater (V_nuc + V_1b) derivative
