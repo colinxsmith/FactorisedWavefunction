@@ -1,5 +1,5 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -O3 -Wall -Wextra -Wno-maybe-uninitialized
+CXXFLAGS = -std=c++17 -O3 -fopenmp -Wall -Wextra -Wno-maybe-uninitialized
 EIGEN_INC = -I/usr/include/eigen3
 
 TARGET = hf_solver
@@ -11,7 +11,7 @@ all: $(TARGET)
 $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)
 
-%.o: %.cpp integrals.hpp geminals.hpp
+%.o: %.cpp $(wildcard *.hpp)
 	$(CXX) $(CXXFLAGS) $(EIGEN_INC) -c $< -o $@
 
 clean:
