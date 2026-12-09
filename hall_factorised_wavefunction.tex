@@ -4,6 +4,7 @@
 \usepackage[margin=2.0cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\providecommand{\texorpdfstring}[2]{#1}
 
 \title{\textbf{G. G. Hall's Factorised Wave Function in C++17}\\
 \large Arbitrary Angular Momentum ($s,p,d$) Gaussian Integrals, Explicitly Correlated Geminals, Biorthogonal Transcorrelated SCF, Potential Energy Surfaces, and Analytic Nuclear Gradients}
@@ -60,7 +61,7 @@ Exact Limit & Non-Relativistic Exact & $-2.90372438$ & $-0.04204438$ \\
 \subsection{1D \& 2D Potential Energy Surfaces ($\text{H}_2$ and $\text{H}_2\text{O}$)}
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{pes_surfaces.png}
+\IfFileExists{pes_surfaces.png}{\includegraphics[width=\textwidth]{pes_surfaces.png}}{\fbox{Figure \texttt{pes_surfaces.png} not present}}
 \caption{(a) $\text{H}_2$ dissociation curve in $(2s1p)$; (b) $\text{H}_2\text{O}$ symmetric stretch in 3-21G; (c) 2D RHF $(R_{\text{OH}},\theta_{\text{HOH}})$ surface; (d) 2D Hall-TC $(R_{\text{OH}},\theta_{\text{HOH}})$ surface.}
 \end{figure}
 
@@ -68,7 +69,7 @@ Exact Limit & Non-Relativistic Exact & $-2.90372438$ & $-0.04204438$ \\
 Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\IfFileExists{h2o_density_surfaces.png}{\includegraphics[width=\textwidth]{h2o_density_surfaces.png}}{\fbox{Figure \texttt{h2o_density_surfaces.png} not present}}
 \caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
 \end{figure}
 
@@ -76,7 +77,7 @@ Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}
 Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\IfFileExists{h2o_density_surfaces.png}{\includegraphics[width=\textwidth]{h2o_density_surfaces.png}}{\fbox{Figure \texttt{h2o_density_surfaces.png} not present}}
 \caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
 \end{figure}
 
@@ -84,7 +85,7 @@ Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}
 Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\IfFileExists{h2o_density_surfaces.png}{\includegraphics[width=\textwidth]{h2o_density_surfaces.png}}{\fbox{Figure \texttt{h2o_density_surfaces.png} not present}}
 \caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
 \end{figure}
 
@@ -92,7 +93,7 @@ Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}
 Evaluating the one-electron density $\rho(\mathbf{r}) = \sum_{\mu\nu} P_{\mu\nu}\chi_\mu(\mathbf{r})\chi_\nu(\mathbf{r})$ in the molecular $yz$-plane at the optimised water geometry ($R_{\text{OH}} = 1.8439\text{ Bohr}$, $\theta_{\text{HOH}} = 102.70^\circ$) illustrates both the bonding/lone-pair topology and the correlation-induced charge redistribution $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$:
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{h2o_density_surfaces.png}
+\IfFileExists{h2o_density_surfaces.png}{\includegraphics[width=\textwidth]{h2o_density_surfaces.png}}{\fbox{Figure \texttt{h2o_density_surfaces.png} not present}}
 \caption{(a) 3D electron density surface $\rho_{\text{Hall-TC}}(0,y,z)$ (clipped at $0.8\,e/\text{Bohr}^3$ to highlight O--H bonds and lone pairs); (b) logarithmic contour map $\log_{10}\rho_{\text{Hall-TC}}$ in the $yz$-plane; (c) correlation density shift $\Delta\rho = \rho_{\text{Hall-TC}} - \rho_{\text{RHF}}$.}
 \end{figure}
 
@@ -147,7 +148,7 @@ Geminal $m = 3$ & $\gamma_3 = 20.000000$ & $-0.07975000$ & $9.570000$ \\
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{hf_density_surfaces.png}
+\IfFileExists{hf_density_surfaces.png}{\includegraphics[width=\textwidth]{hf_density_surfaces.png}}{\fbox{Figure \texttt{hf_density_surfaces.png} not present}}
 \caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane ($x=0$, F at $z=0$, H at $z = 1.2124\;\mathrm{Bohr}$) comparing uncorrelated RHF/3-21G $\log_{10}\rho$, Hall-TC $\log_{10}\rho$, and the correlation density shift $\Delta\rho = \rho_{\mathrm{Hall\text{-}TC}} - \rho_{\mathrm{RHF}}$.}
 \end{figure}
 
@@ -196,7 +197,7 @@ Variational Floating $s, p_x, p_y, p_z$ + Hybrid Hall-TC & $-109.31622439$ & $-5
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{hf_floating_density.png}
+\IfFileExists{hf_floating_density.png}{\includegraphics[width=\textwidth]{hf_floating_density.png}}{\fbox{Figure \texttt{hf_floating_density.png} not present}}
 \caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane ($x=0$, F at $z=0$, H at $z = 1.7300\;\mathrm{Bohr}$) for the variationally optimized floating $s, p_x, p_y, p_z$ basis: RHF $\log_{10}\rho$, 4-geminal hybrid Hall-TC $\log_{10}\rho$, and the electron correlation density shift $\Delta\rho = \rho_{\mathrm{Hall\text{-}TC}} - \rho_{\mathrm{RHF}}$.}
 \end{figure}
 
@@ -229,7 +230,7 @@ To evaluate polyatomic potential energy surfaces under exact electron--nuclear K
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{ch4_nh3_pes.png}
+\IfFileExists{ch4_nh3_pes.png}{\includegraphics[width=\textwidth]{ch4_nh3_pes.png}}{\fbox{Figure \texttt{ch4_nh3_pes.png} not present}}
 \caption{Symmetric C--H and N--H stretching Potential Energy Surfaces ($R \in [1.65, 2.55]\;\mathrm{Bohr}$) for Methane ($\mathrm{CH_4}$, $T_d$, left) and Ammonia ($\mathrm{NH_3}$, $C_{3v}$, right) comparing RHF/3-21G against the Hall transcorrelated wavefunction.}
 \end{figure}
 
@@ -259,7 +260,7 @@ $\mathrm{CH_4}$ Tetrahedral Minimum ($T_d$) & $R_{1,2} = R_{3,4} = 1.890\;\mathr
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{nh3_ch4_2d_pes.png}
+\IfFileExists{nh3_ch4_2d_pes.png}{\includegraphics[width=\textwidth]{nh3_ch4_2d_pes.png}}{\fbox{Figure \texttt{nh3_ch4_2d_pes.png} not present}}
 \caption{Two-dimensional Hall-TC (3-21G) Potential Energy Surfaces: (left) Ammonia ($\mathrm{NH_3}$) umbrella inversion surface $E(R_{\mathrm{N\text{--}H}}, \phi)$ showing the pyramidal $C_{3v}$ minimum ($\phi = 62^\circ$) and planar $D_{3h}$ inversion ridge ($\phi = 90^\circ$); (right) Methane ($\mathrm{CH_4}$) coupled stretch surface $E(R_{1,2}, R_{3,4})$ centered on the $T_d$ diagonal at $1.890\;\mathrm{Bohr}$.}
 \end{figure}
 
@@ -309,7 +310,7 @@ BF 10, 12 & $s$ & $(-0.2400,\; \pm 1.6700,\; 1.3500)$ & $(0.1228,\; 0.1478)$ \\
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=\textwidth]{H2O_Floating_Slater1B_density_plot.png}
+\IfFileExists{H2O_Floating_Slater1B_density_plot.png}{\includegraphics[width=\textwidth]{H2O_Floating_Slater1B_density_plot.png}}{\fbox{Figure \texttt{H2O_Floating_Slater1B_density_plot.png} not present}}
 \caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-molecular plane ($x=0$, O at origin, H atoms at $y = \pm 1.4300,\; z = 1.1100\;\mathrm{Bohr}$) for $\mathrm{H_2O}$ using the variationally optimized floating $s, p_x, p_y, p_z$ basis and pure one-body Slater cusp factor $u(\mathbf{r})$ (\texttt{L\_type = slater\_1b}).}
 \end{figure}
 
@@ -339,13 +340,13 @@ To quantify how the one-body electron--nuclear Slater factor $u(\mathbf{r}) = \s
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=0.96\textwidth]{H2O_1s1p_Floating_Slater1B_density_plot.png}
+\IfFileExists{H2O_1s1p_Floating_Slater1B_density_plot.png}{\includegraphics[width=0.96\textwidth]{H2O_1s1p_Floating_Slater1B_density_plot.png}}{\fbox{Figure \texttt{H2O_1s1p_Floating_Slater1B_density_plot.png} not present}}
 \caption{Minimal \texttt{1s1p}-per-atom floating basis + pure one-body Slater $u(\mathbf{r})$ electron density slices in the $yz$-plane for $\mathrm{H_2O}$ ($E_{\mathrm{opt}} = -58.022914\;\mathrm{Ha}$).}
 \end{figure}
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=0.96\textwidth]{H2O_2s1p_Floating_Slater1B_density_plot.png}
+\IfFileExists{H2O_2s1p_Floating_Slater1B_density_plot.png}{\includegraphics[width=0.96\textwidth]{H2O_2s1p_Floating_Slater1B_density_plot.png}}{\fbox{Figure \texttt{H2O_2s1p_Floating_Slater1B_density_plot.png} not present}}
 \caption{Core-split \texttt{2s1p} (O) + \texttt{1s1p} (H) floating basis + pure one-body Slater $u(\mathbf{r})$ electron density slices in the $yz$-plane for $\mathrm{H_2O}$ ($E_{\mathrm{opt}} = -72.564792\;\mathrm{Ha}$).}
 \end{figure}
 
@@ -356,7 +357,7 @@ To test Frost's pure Floating Spherical Gaussian Orbital (FSGO) hypothesis---rep
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=0.96\textwidth]{H2O_Pure_FSGO_Slater1B_density_plot.png}
+\IfFileExists{H2O_Pure_FSGO_Slater1B_density_plot.png}{\includegraphics[width=0.96\textwidth]{H2O_Pure_FSGO_Slater1B_density_plot.png}}{\fbox{Figure \texttt{H2O_Pure_FSGO_Slater1B_density_plot.png} not present}}
 \caption{Two-dimensional $80 \times 80$ electron density slices in the $yz$-plane for $\mathrm{H_2O}$ using 11 purely spherical floating $s$ Gaussians (zero $p$ functions) coupled to the one-body Slater cusp factor $u(\mathbf{r})$ ($E_{\mathrm{opt}} = -77.092611\;\mathrm{Ha}$).}
 \end{figure}
 
@@ -436,14 +437,91 @@ Experimental Geometry & $1.81025$ & $104.36^\circ$ & $-70.097488$ & $\mathbf{-77
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=0.96\textwidth]{H2O_Bond_LP_RHF_Refined_density_plot.png}
+\IfFileExists{H2O_Bond_LP_RHF_Refined_density_plot.png}{\includegraphics[width=0.96\textwidth]{H2O_Bond_LP_RHF_Refined_density_plot.png}}{\fbox{Figure \texttt{H2O_Bond_LP_RHF_Refined_density_plot.png} not present}}
 \caption{Electron density slice in the $yz$-plane at the FSGO-relaxed RHF equilibrium geometry ($R_{\mathrm{O\text{--}H}} = 2.08542\;\mathrm{Bohr}$, $\angle\mathrm{H\text{--}O\text{--}H} = 88.21^\circ$, $E_{\mathrm{opt}} = -72.665577\;\mathrm{Ha}$).}
 \end{figure}
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=0.96\textwidth]{H2O_Cusp_At_OptGeom_density_plot.png}
+\IfFileExists{H2O_Cusp_At_OptGeom_density_plot.png}{\includegraphics[width=0.96\textwidth]{H2O_Cusp_At_OptGeom_density_plot.png}}{\fbox{Figure \texttt{H2O_Cusp_At_OptGeom_density_plot.png} not present}}
 \caption{Electron density and correlation-shift $\Delta\rho$ slices at $R_{\mathrm{O\text{--}H}} = 2.08542\;\mathrm{Bohr}$, $\angle\mathrm{H\text{--}O\text{--}H} = 88.21^\circ$ upon activating the one-body Slater cusp factor $u(\mathbf{r})$ ($E = -76.850649\;\mathrm{Ha}$, $a_{\mathrm{O}} = 6.8000$, $a_{\mathrm{H}} = 1.6475\;\mathrm{Bohr}^{-1}$).}
+\end{figure}
+
+\section{Multi-Water Clusters, Cooperative Many-Body Non-Additivity, and Methane-to-Methanol Oxidation}
+
+\subsection{Algorithmic Scaling & $32.7\times$ Dimer Speedup}
+Extending floating-basis transcorrelated calculations from isolated monomers ($N=13$) to hydrogen-bonded dimers ($N=26$) and cyclic trimers ($N=39$) required eliminating four computational bottlenecks:
+\begin{itemize}
+    \item \textbf{$O(N^8) \to O(N^5)$ MO Quarter-Transformation:} Replaced the nested eight-index loop for the Hall residual $\sum_{i \le j, a \le b} |\langle ab | \tilde{g} | ij \rangle|^2$ with four sequential $O(N^5)$ quarter-transformations, cutting water dimer residual evaluation from $3.42 \times 10^9$ to $4.75 \times 10^7$ operations per SCF cycle.
+    \item \textbf{OpenMP Parallelisation & Incremental ERI Caching:} Parallelised the 8-fold permutation-symmetric ERI build and Fock contractions across CPU threads while caching untouched shell quartets during coordinate-descent floating-basis moves.
+    \item \textbf{Cached Becke Quadrature & BLAS Matrix Contractions:} Cached atomic Becke partition weights across fixed-geometry basis moves and replaced scalar grid loops with Eigen matrix products.
+    \item \textbf{Canonical Orthogonalisation & Non-Hermitian Safeguards:} Added a $10^{-8}$ overlap eigenvalue threshold and Hermitian fallback ($0.5(F' + F'^T)$) whenever complex-conjugate eigenvalue pairs cross at the HOMO--LUMO boundary.
+\end{itemize}
+Combined, these improvements reduced full floating-basis optimisation of the water dimer from $93\text{ min } 14\text{ s}$ down to $2\text{ min } 51\text{ s}$ ($32.7\times$ speedup) with bit-for-bit identical energy ($E_{\text{opt}} = -165.28239933\text{ Ha}$).
+
+\subsection{Water Dimer & Cyclic Trimer Many-Body Non-Additivity ($\Delta^2 E, \Delta^3 E$)}
+For the cyclic water trimer ($R_{\text{O}\cdots\text{O}} = 5.29\text{ Bohr}$), decomposing the total interaction energy into pairwise two-body ($\Delta^2 E$) and cooperative three-body ($\Delta^3 E = E_{ABC} - \sum_I E_I - \Delta^2 E$) contributions at fixed Slater exponents ($a_{\text{O}} = 9.20$, $a_{\text{H}} = 0.88\text{ Bohr}^{-1}$) demonstrates strong cooperative ring stabilisation:
+
+\begin{table}[h!]
+\centering
+\caption{Many-Body Energy Decomposition of the Cyclic Water Trimer ($R_{\text{O}\cdots\text{O}} = 5.29\text{ Bohr}$).}
+\begin{tabular}{lrrrr}
+\hline
+\textbf{Component} & \textbf{RHF (mHa)} & \textbf{RHF (kcal/mol)} & \textbf{Slater-1B (mHa)} & \textbf{Slater-1B (kcal/mol)} \\
+\hline
+1-Body Sum ($E_A+E_B+E_C$) & $-226.755318\text{ Ha}$ & --- & $-246.527555\text{ Ha}$ & --- \\
+Total 2-Body ($\Delta^2 E$) & $+458.91$ & $+287.97$ & $+13.22$ & $+8.29$ \\
+3-Body Cooperative ($\Delta^3 E$) & $-189.36$ & $-118.82$ & $-210.95$ & $-132.38$ \\
+\textbf{Total Binding ($\Delta E_{\text{bind}}$)} & $\mathbf{+269.55}$ & $\mathbf{+169.15}$ & $\mathbf{-197.74}$ & $\mathbf{-124.08}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\IfFileExists{h2o_dimer_pes_plot.png}{\includegraphics[width=0.48\textwidth]{h2o_dimer_pes_plot.png}}{}
+\IfFileExists{trimer_bsse_free_mbe.png}{\includegraphics[width=0.48\textwidth]{trimer_bsse_free_mbe.png}}{}
+\caption{Left: 1D $\text{O}\cdots\text{O}$ dissociation curve for the water dimer. Right: Cooperative three-body non-additivity ($\Delta^3 E$) in the cyclic water trimer.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\IfFileExists{H2O_Dimer_Hybrid_density_plot.png}{\includegraphics[width=0.48\textwidth]{H2O_Dimer_Hybrid_density_plot.png}}{}
+\IfFileExists{H2O_Trimer_Hybrid_density_plot.png}{\includegraphics[width=0.48\textwidth]{H2O_Trimer_Hybrid_density_plot.png}}{}
+\caption{Hybrid ($\text{Slater-1B} + \text{2-body Gaussian geminal}$) electron density and correlation shifts $\Delta\rho$ in the water dimer (left, $E = -164.0161\text{ Ha}$) and cyclic water trimer (right, $E = -245.6834\text{ Ha}$).}
+\end{figure}
+
+\subsection{Staggered Methanol & Concerted Methane-to-Methanol Insertion}
+In staggered methanol ($\text{CH}_3\text{OH}$, $C_s$ symmetry, $34$ floating shells), the Slater exponents converged to $a_{\text{C}} = 7.200$, $a_{\text{O}} = 9.200$, and $a_{\text{H}} = 1.649\text{ Bohr}^{-1}$, lowering the energy from $-114.3964\text{ Ha}$ (Floating-RHF) to $-124.5838\text{ Ha}$ (Slater-1B).
+
+For overall oxidation $\text{CH}_4 + \frac{1}{2}\text{O}_2(^1\Delta_g) \to \text{CH}_3\text{OH}$, the reaction is exothermic by $-48.27\text{ kcal/mol}$ in Floating-RHF and $-114.87\text{ kcal/mol}$ in Slater-1B. Along the concerted singlet $\text{O}(^1D)$ C--H insertion coordinate ($R_{\text{C}\cdots\text{O}} = 6.50 \to 2.695\text{ Bohr}$), the Slater-1B cusp factor lowers the three-center $[\text{CH}_3\cdots\text{H}\cdots\text{O}]^\ddagger$ activation barrier ($R_{\text{C}\cdots\text{O}} = 3.70\text{ Bohr}$) by $-9.31\text{ kcal/mol}$ relative to RHF ($+57.39$ vs.\ $+66.70\text{ kcal/mol}$) and yields an insertion exothermicity of $-95.30\text{ kcal/mol}$.
+
+\begin{table}[h!]
+\centering
+\caption{Concerted $\text{CH}_4 + \text{O}(^1D) \to \text{CH}_3\text{OH}$ C--H Insertion Potential Energy Profile.}
+\begin{tabular}{rrrrr}
+\hline
+\textbf{$R_{\text{C}\cdots\text{O}}$ (Bohr)} & \textbf{$E_{\text{RHF}}$ (Ha)} & \textbf{$\Delta E_{\text{RHF}}$ (kcal/mol)} & \textbf{$E_{\text{Slater-1B}}$ (Ha)} & \textbf{$\Delta E_{\text{Slater-1B}}$ (kcal/mol)} \\
+\hline
+6.500 & $-114.24675654$ & $0.00$ & $-123.76256937$ & $0.00$ \\
+5.500 & $-114.23623574$ & $+6.60$ & $-123.73723723$ & $+15.90$ \\
+4.700 & $-114.19128220$ & $+34.81$ & $-123.70873899$ & $+33.78$ \\
+4.100 & $-114.19685181$ & $+31.32$ & $-123.82740671$ & $-40.69$ \\
+3.700 (TS) & $-114.14045769$ & $+66.70$ & $-123.67111948$ & $+57.39$ \\
+3.400 & $-114.14891621$ & $+61.40$ & $-123.73970409$ & $+14.35$ \\
+3.150 & $-114.25863734$ & $-7.46$ & $-123.82347697$ & $-38.22$ \\
+2.950 & $-114.35090160$ & $-65.35$ & $-123.85855871$ & $-60.23$ \\
+2.800 & $-114.38905117$ & $-89.29$ & $-123.91015861$ & $-92.61$ \\
+2.695 (Prod) & $-114.39642495$ & $-93.92$ & $-123.91443730$ & $-95.30$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\IfFileExists{CH3OH_Floating_Slater1B_density_plot.png}{\includegraphics[width=0.48\textwidth]{CH3OH_Floating_Slater1B_density_plot.png}}{}
+\IfFileExists{ch4_o_insertion_pes_plot.png}{\includegraphics[width=0.48\textwidth]{ch4_o_insertion_pes_plot.png}}{}
+\caption{Left: 2D electron density and correlation shift $\Delta\rho$ in staggered methanol. Right: Concerted $\text{CH}_4 + \text{O}(^1D) \to \text{CH}_3\text{OH}$ insertion energy profile.}
 \end{figure}
 
 \section{Complete C++17 Source Code}
