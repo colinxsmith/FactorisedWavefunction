@@ -84,31 +84,130 @@ inline void export_general_density(
     }
     double scale_tc = static_cast<double>(ne) / norm_tc;
 
+    double xmin = -3.0, xmax = 3.0, ymin = -3.0, ymax = 3.0, zmin = -3.0, zmax = 3.0;
+    for (const auto& at : atoms) {
+        xmin = std::min(xmin, at.pos.x() - 3.0);
+        xmax = std::max(xmax, at.pos.x() + 3.0);
+        ymin = std::min(ymin, at.pos.y() - 3.0);
+        ymax = std::max(ymax, at.pos.y() + 3.0);
+        zmin = std::min(zmin, at.pos.z() - 3.0);
+        zmax = std::max(zmax, at.pos.z() + 3.0);
+    }
+
+    auto eval_dens_pt = [&](const Vec3& r, double& rr_out, double& rt_out) {
+        DVec chi(N); Vec3 dummy;
+        for (int m = 0; m < N; ++m) eval_bf_and_grad(basis[m], r, chi[m], dummy);
+        double rr = 0.0, rt = 0.0;
+        for (int m = 0; m < N; ++m) {
+            for (int n = 0; n < N; ++n) {
+                double prod = chi[m] * chi[n];
+                rr += P_rhf(m, n) * prod;
+                rt += P_tc(m, n) * prod;
+            }
+        }
+        rt *= scale_tc * std::exp(2.0 * eval_u(r));
+        rr_out = rr;
+        rt_out = rt;
+    };
+
+    // 1. 2D (y, z) grid: x=0 slice + x-integrated projection (shows out-of-plane H atoms)
     std::string fname = cfg.molecule_name + "_density.csv";
     std::ofstream out(fname);
-    out << "y_Bohr,z_Bohr,rho_RHF,rho_HallTC,delta_rho\n";
+    out << "y_Bohr,z_Bohr,rho_RHF,rho_HallTC,delta_rho,rho_RHF_proj,rho_HallTC_proj,delta_rho_proj\n";
 
-    int grid = 80;
-    double lo = -3.0, hi = 3.0;
-    DVec chi(N); Vec3 dummy;
+    int grid = 120;
+    int nx_proj = 48;
+    double dx_proj = (xmax - xmin) / (nx_proj - 1);
+    std::vector<double> slice_rr(grid * grid), slice_rt(grid * grid);
+    std::vector<double> proj_rr(grid * grid), proj_rt(grid * grid);
+
+    #pragma omp parallel for collapse(2) schedule(static)
     for (int iy = 0; iy < grid; ++iy) {
-        double y = lo + (hi - lo) * iy / (grid - 1);
         for (int iz = 0; iz < grid; ++iz) {
-            double z = lo + (hi - lo) * iz / (grid - 1);
-            Vec3 r(0.0, y, z);
-            for (int m = 0; m < N; ++m) eval_bf_and_grad(basis[m], r, chi[m], dummy);
-            double rr = 0.0, rt = 0.0;
-            for (int m = 0; m < N; ++m)
-                for (int n = 0; n < N; ++n) {
-                    double prod = chi[m] * chi[n];
-                    rr += P_rhf(m, n) * prod;
-                    rt += P_tc(m, n) * prod;
-                }
-            rt *= scale_tc * std::exp(2.0 * eval_u(r));
-            out << y << "," << z << "," << rr << "," << rt << "," << (rt - rr) << "\n";
+            double y = ymin + (ymax - ymin) * iy / (grid - 1);
+            double z = zmin + (zmax - zmin) * iz / (grid - 1);
+            double rr0 = 0.0, rt0 = 0.0;
+            eval_dens_pt(Vec3(0.0, y, z), rr0, rt0);
+            slice_rr[iy * grid + iz] = rr0;
+            slice_rt[iy * grid + iz] = rt0;
+
+            double pr = 0.0, pt = 0.0;
+            for (int ix = 0; ix < nx_proj; ++ix) {
+                double x = xmin + dx_proj * ix;
+                double wx = (ix == 0 || ix == nx_proj - 1) ? 0.5 * dx_proj : dx_proj;
+                double rrx = 0.0, rtx = 0.0;
+                eval_dens_pt(Vec3(x, y, z), rrx, rtx);
+                pr += wx * rrx;
+                pt += wx * rtx;
+            }
+            proj_rr[iy * grid + iz] = pr;
+            proj_rt[iy * grid + iz] = pt;
         }
     }
-    std::cout << "Saved 80x80 electron density grid to " << fname << std::endl;
+
+    for (int iy = 0; iy < grid; ++iy) {
+        double y = ymin + (ymax - ymin) * iy / (grid - 1);
+        for (int iz = 0; iz < grid; ++iz) {
+            double z = zmin + (zmax - zmin) * iz / (grid - 1);
+            int idx = iy * grid + iz;
+            out << y << "," << z << ","
+                << slice_rr[idx] << "," << slice_rt[idx] << "," << (slice_rt[idx] - slice_rr[idx]) << ","
+                << proj_rr[idx]  << "," << proj_rt[idx]  << "," << (proj_rt[idx]  - proj_rr[idx])  << "\n";
+        }
+    }
+    std::cout << "Saved 120x120 electron density grid (slice + x-projection) to " << fname << std::endl;
+
+    // 2. 3D Gaussian .cube files for VMD / Avogadro / PyMOL
+    int nx = 48, ny = 48, nz = 48;
+    double hx = (xmax - xmin) / (nx - 1);
+    double hy = (ymax - ymin) / (ny - 1);
+    double hz = (zmax - zmin) / (nz - 1);
+    std::vector<double> cube_rr(nx * ny * nz), cube_rt(nx * ny * nz);
+
+    #pragma omp parallel for collapse(2) schedule(static)
+    for (int ix = 0; ix < nx; ++ix) {
+        for (int iy = 0; iy < ny; ++iy) {
+            double x = xmin + hx * ix;
+            double y = ymin + hy * iy;
+            for (int iz = 0; iz < nz; ++iz) {
+                double z = zmin + hz * iz;
+                double rr = 0.0, rt = 0.0;
+                eval_dens_pt(Vec3(x, y, z), rr, rt);
+                int id3 = (ix * ny + iy) * nz + iz;
+                cube_rr[id3] = rr;
+                cube_rt[id3] = rt;
+            }
+        }
+    }
+
+    auto write_cube = [&](const std::string& cpath, const std::string& title, const std::vector<double>& data) {
+        std::ofstream cf(cpath);
+        cf << cfg.molecule_name << " - " << title << "\n";
+        cf << "Generated by FactorisedWavefunction solver (units: Bohr)\n";
+        cf << std::setw(5) << atoms.size() << std::fixed << std::setprecision(6)
+           << std::setw(12) << xmin << std::setw(12) << ymin << std::setw(12) << zmin << "\n";
+        cf << std::setw(5) << nx << std::setw(12) << hx << std::setw(12) << 0.0 << std::setw(12) << 0.0 << "\n";
+        cf << std::setw(5) << ny << std::setw(12) << 0.0 << std::setw(12) << hy << std::setw(12) << 0.0 << "\n";
+        cf << std::setw(5) << nz << std::setw(12) << 0.0 << std::setw(12) << 0.0 << std::setw(12) << hz << "\n";
+        for (const auto& at : atoms) {
+            cf << std::setw(5) << at.Z << std::setw(12) << static_cast<double>(at.Z)
+               << std::setw(12) << at.pos.x() << std::setw(12) << at.pos.y() << std::setw(12) << at.pos.z() << "\n";
+        }
+        cf << std::scientific << std::setprecision(5);
+        for (int ix = 0; ix < nx; ++ix) {
+            for (int iy = 0; iy < ny; ++iy) {
+                for (int iz = 0; iz < nz; ++iz) {
+                    cf << std::setw(13) << data[(ix * ny + iy) * nz + iz];
+                    if (iz % 6 == 5) cf << "\n";
+                }
+                if (nz % 6 != 0) cf << "\n";
+            }
+        }
+        std::cout << "Saved 3D cube file to " << cpath << std::endl;
+    };
+
+    write_cube(cfg.molecule_name + "_HallTC.cube", "HallTC Electron Density", cube_rt);
+    write_cube(cfg.molecule_name + "_RHF.cube", "Floating RHF Electron Density", cube_rr);
 }
 
 } // namespace hall_tc

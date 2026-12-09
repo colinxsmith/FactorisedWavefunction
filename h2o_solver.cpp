@@ -68,21 +68,42 @@ double run_transcorrelated_mol_step(
     Eigen::MatrixXd CR_all = Eigen::MatrixXd::Identity(N, N);
     Eigen::MatrixXd CL_all = Eigen::MatrixXd::Identity(N, N);
 
-    for (int iter = 1; iter <= 60; ++iter) {
+    for (int iter = 1; iter <= 120; ++iter) {
         Eigen::MatrixXd G_tc = Eigen::MatrixXd::Zero(N, N);
         std::array<Eigen::MatrixXd, 3> J_vec = {Eigen::MatrixXd::Zero(N, N), Eigen::MatrixXd::Zero(N, N), Eigen::MatrixXd::Zero(N, N)};
 
-        for (int mu = 0; mu != N; ++mu)
-            for (int lam = 0; lam != N; ++lam)
-                for (int nu = 0; nu != N; ++nu)
+        bool has_gem = false;
+        for (int k = 0; k != M; ++k) if (std::abs(c[k]) > 1e-18) has_gem = true;
+        #pragma omp parallel for collapse(2) schedule(static)
+        for (int mu = 0; mu != N; ++mu) {
+            for (int lam = 0; lam != N; ++lam) {
+                double g_acc = 0.0, j0 = 0.0, j1 = 0.0, j2 = 0.0;
+                for (int nu = 0; nu != N; ++nu) {
                     for (int sig = 0; sig != N; ++sig) {
                         double p_ns = P_biorth(nu, sig);
                         if (std::abs(p_ns) < 1e-14) continue;
-                        G_tc(mu, lam) += p_ns * (g_tilde[idx4(mu, nu, lam, sig)] - 0.5 * g_tilde[idx4(mu, nu, sig, lam)]);
-                        for (int k = 0; k != M; ++k)
-                            for (int d = 0; d != 3; ++d)
-                                J_vec[d](mu, lam) += p_ns * c[k] * gradf_tens[k][d][idx4(mu, nu, lam, sig)];
+                        size_t id1 = idx4(mu, nu, lam, sig);
+                        size_t id2 = idx4(mu, nu, sig, lam);
+                        g_acc += p_ns * (g_tilde[id1] - 0.5 * g_tilde[id2]);
+                        if (has_gem) {
+                            for (int k = 0; k != M; ++k) {
+                                double ck = c[k];
+                                if (std::abs(ck) < 1e-18) continue;
+                                j0 += p_ns * ck * gradf_tens[k][0][id1];
+                                j1 += p_ns * ck * gradf_tens[k][1][id1];
+                                j2 += p_ns * ck * gradf_tens[k][2][id1];
+                            }
+                        }
                     }
+                }
+                G_tc(mu, lam) = g_acc;
+                if (has_gem) {
+                    J_vec[0](mu, lam) = j0;
+                    J_vec[1](mu, lam) = j1;
+                    J_vec[2](mu, lam) = j2;
+                }
+            }
+        }
 
         Eigen::MatrixXd F_3e = Eigen::MatrixXd::Zero(N, N);
         for (int d = 0; d != 3; ++d) F_3e -= J_vec[d] * S_inv * J_vec[d];
@@ -99,45 +120,113 @@ double run_transcorrelated_mol_step(
         std::vector<int> ord_R(N);
         for (int i = 0; i != N; ++i) ord_R[i] = i;
         std::sort(ord_R.begin(), ord_R.end(), [&](int a, int b) {
-            return es_R.eigenvalues()[a].real() < es_R.eigenvalues()[b].real();
+            double ia = std::abs(es_R.eigenvalues()[a].imag()) > 1e-4 ? 1e6 : 0.0;
+            double ib = std::abs(es_R.eigenvalues()[b].imag()) > 1e-4 ? 1e6 : 0.0;
+            return (es_R.eigenvalues()[a].real() + ia) < (es_R.eigenvalues()[b].real() + ib);
         });
         Eigen::MatrixXd CR_p(N, N);
         for (int i = 0; i != N; ++i) CR_p.col(i) = es_R.eigenvectors().col(ord_R[i]).real();
 
         Eigen::EigenSolver<Eigen::MatrixXd> es_L(F_prime.transpose());
-        std::vector<int> ord_L(N);
-        for (int i = 0; i != N; ++i) ord_L[i] = i;
-        std::sort(ord_L.begin(), ord_L.end(), [&](int a, int b) {
-            return es_L.eigenvalues()[a].real() < es_L.eigenvalues()[b].real();
-        });
         Eigen::MatrixXd CL_p(N, N);
-        for (int i = 0; i != N; ++i) CL_p.col(i) = es_L.eigenvectors().col(ord_L[i]).real();
-
+        std::vector<bool> used_L(N, false);
+        for (int i = 0; i < N; ++i) {
+            int best_j = 0;
+            double best_ov = -1.0;
+            for (int j = 0; j < N; ++j) {
+                if (used_L[j]) continue;
+                double ov = std::abs(es_L.eigenvectors().col(j).real().dot(CR_p.col(i)));
+                if (ov > best_ov) { best_ov = ov; best_j = j; }
+            }
+            used_L[best_j] = true;
+            CL_p.col(i) = es_L.eigenvectors().col(best_j).real();
+        }
         Eigen::MatrixXd ovlp = CL_p.transpose() * CR_p;
-        CL_p = CL_p * ovlp.inverse().transpose();
+        if (std::abs(ovlp.determinant()) < 1e-8 || !ovlp.allFinite()) {
+            Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> es_sym(0.5 * (F_prime + F_prime.transpose()));
+            CR_p = es_sym.eigenvectors();
+            CL_p = CR_p;
+        } else {
+            CL_p = CL_p * ovlp.inverse().transpose();
+        }
 
         CR_all = X * CR_p;
         CL_all = X * CL_p;
         Eigen::MatrixXd P_new = 2.0 * CR_all.leftCols(n_occ) * CL_all.leftCols(n_occ).transpose();
-        P_biorth = 0.6 * P_new + 0.4 * P_biorth;
+        P_biorth = 0.25 * P_new + 0.75 * P_biorth;
     }
 
-    hall_residual = 0.0;
-    for (int i = 0; i != n_occ; ++i)
-        for (int j = i; j != n_occ; ++j)
-            for (int a = n_occ; a != N; ++a)
-                for (int b = a; b != N; ++b) {
-                    double mat_el = 0.0;
-                    for (int mu = 0; mu != N; ++mu)
-                        for (int nu = 0; nu != N; ++nu)
-                            for (int lam = 0; lam != N; ++lam)
-                                for (int sig = 0; sig != N; ++sig) {
-                                    double w = CL_all(mu, a) * CL_all(nu, b) * CR_all(lam, i) * CR_all(sig, j);
-                                    if (std::abs(w) > 1e-12)
-                                        mat_el += w * g_tilde[idx4(mu, nu, lam, sig)];
-                                }
-                    hall_residual += mat_el * mat_el;
+    int n_virt = N - n_occ;
+    if (n_occ > 0 && n_virt > 0) {
+        std::vector<double> T1(static_cast<size_t>(N) * N * N * n_occ, 0.0);
+        auto idx_1 = [N, n_occ](int m, int n, int l, int j) { return ((m * N + n) * N + l) * n_occ + j; };
+        #pragma omp parallel for collapse(2) schedule(static)
+        for (int mu = 0; mu != N; ++mu) {
+            for (int nu = 0; nu != N; ++nu) {
+                for (int lam = 0; lam != N; ++lam) {
+                    for (int j = 0; j != n_occ; ++j) {
+                        double s = 0.0;
+                        for (int sig = 0; sig != N; ++sig)
+                            s += g_tilde[idx4(mu, nu, lam, sig)] * CR_all(sig, j);
+                        T1[idx_1(mu, nu, lam, j)] = s;
+                    }
                 }
+            }
+        }
+
+        std::vector<double> T2(static_cast<size_t>(N) * N * n_occ * n_occ, 0.0);
+        auto idx_2 = [N, n_occ](int m, int n, int i, int j) { return ((m * N + n) * n_occ + i) * n_occ + j; };
+        #pragma omp parallel for collapse(2) schedule(static)
+        for (int mu = 0; mu != N; ++mu) {
+            for (int nu = 0; nu != N; ++nu) {
+                for (int i = 0; i != n_occ; ++i) {
+                    for (int j = i; j != n_occ; ++j) {
+                        double s = 0.0;
+                        for (int lam = 0; lam != N; ++lam)
+                            s += T1[idx_1(mu, nu, lam, j)] * CR_all(lam, i);
+                        T2[idx_2(mu, nu, i, j)] = s;
+                    }
+                }
+            }
+        }
+
+        std::vector<double> T3(static_cast<size_t>(N) * n_virt * n_occ * n_occ, 0.0);
+        auto idx_3 = [n_virt, n_occ](int m, int vb, int i, int j) { return ((m * n_virt + vb) * n_occ + i) * n_occ + j; };
+        #pragma omp parallel for collapse(2) schedule(static)
+        for (int mu = 0; mu != N; ++mu) {
+            for (int vb = 0; vb != n_virt; ++vb) {
+                int b = n_occ + vb;
+                for (int i = 0; i != n_occ; ++i) {
+                    for (int j = i; j != n_occ; ++j) {
+                        double s = 0.0;
+                        for (int nu = 0; nu != N; ++nu)
+                            s += T2[idx_2(mu, nu, i, j)] * CL_all(nu, b);
+                        T3[idx_3(mu, vb, i, j)] = s;
+                    }
+                }
+            }
+        }
+
+        double res_acc = 0.0;
+        #pragma omp parallel for collapse(2) reduction(+:res_acc) schedule(static)
+        for (int va = 0; va != n_virt; ++va) {
+            for (int vb = 0; vb != n_virt; ++vb) {
+                if (vb != va && vb - va < 0) continue;
+                int a = n_occ + va;
+                for (int i = 0; i != n_occ; ++i) {
+                    for (int j = i; j != n_occ; ++j) {
+                        double mat_el = 0.0;
+                        for (int mu = 0; mu != N; ++mu)
+                            mat_el += CL_all(mu, a) * T3[idx_3(mu, vb, i, j)];
+                        res_acc += mat_el * mat_el;
+                    }
+                }
+            }
+        }
+        hall_residual = res_acc;
+    } else {
+        hall_residual = 0.0;
+    }
     return E_tc;
 }
 

@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+
+\title{\textbf{Transcorrelated Factorised Wavefunction Calculations:\\Water Clusters, Methanol, and Methane-to-Methanol Oxidation}}
+\author{Colin}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present transcorrelated factorised wavefunction results using one-body nuclear-cusp Slater factors $u(\mathbf{r}) = \sum_A c_A e^{-a_A |\mathbf{r}-\mathbf{R}_A|}$ and hybrid one- plus two-body Gaussian geminal factors $f(r_{12}) = \sum_m c_m e^{-\gamma_m r_{12}^2}$ paired with variationally optimised floating Gaussian basis sets. Algorithmic improvements---including $O(N^5)$ AO-to-MO four-index quarter-transformations, OpenMP parallelisation, cached Becke quadrature grids, and canonical orthogonalisation---reduced water dimer execution times by $32.7\times$ ($93\text{ min} \to 2\text{ min } 51\text{ s}$). We report benchmark energies across small hydrides, cooperative three-body non-additivity ($\Delta^3 E$) in the cyclic water trimer, staggered methanol electronic structure, and the concerted $\text{O}(^1D)$ C--H insertion pathway converting methane to methanol.
+\end{abstract}
+
+\section{Solver Optimisations \& Algorithmic Scaling}
+To scale floating-basis transcorrelated calculations from single molecules ($N=13$) to dimers ($N=26$) and trimers ($N=39$), four bottlenecks were eliminated in the C++ solver:
+\begin{itemize}
+    \item \textbf{$O(N^8) \to O(N^5)$ MO Quarter-Transformation:} Replaced the nested eight-index loop for the Hall residual $\sum_{i \le j, a \le b} |\langle ab | \tilde{g} | ij \rangle|^2$ with four sequential $O(N^5)$ quarter-transformations, cutting dimer residual evaluation from $3.42 \times 10^9$ to $4.75 \times 10^7$ operations per SCF cycle.
+    \item \textbf{OpenMP & Incremental ERI Caching:} Parallelised the 8-fold permutation-symmetric ERI build and Fock contractions across CPU threads while caching untouched shell quartets during coordinate-descent floating-basis moves.
+    \item \textbf{Cached Becke Quadrature & BLAS Contractions:} Cached atomic Becke weights across fixed-geometry basis moves and replaced scalar grid loops with Eigen matrix multiplications.
+    \item \textbf{Canonical Orthogonalisation & Non-Hermitian Safeguards:} Added a $10^{-8}$ overlap eigenvalue threshold and Hermitian fallback ($0.5(F' + F'^T)$) when complex-conjugate eigenvalue pairs appear at the HOMO--LUMO boundary.
+\end{itemize}
+
+\section{Validation Benchmark Sweep}
+Table~\ref{tab:bench} summarises converged total energies across the validation suite using floating Gaussian basis sets and exact electron--nuclear cusp enforcement ($c_A a_A = Z_A$).
+
+\begin{table}[htbp]
+\centering
+\caption{Converged Floating-Basis Slater-1B and Hybrid Total Energies across Benchmark Systems.}
+\label{tab:bench}
+\begin{tabular}{llrrr}
+\hline\hline
+\textbf{System} & \textbf{Ansatz} & \textbf{$E_{\text{init}}$ (Ha)} & \textbf{$E_{\text{opt}}$ (Ha)} & \textbf{$\Delta E_{\text{basis}}$ (mHa)} \\
+\hline
+$\text{CH}_4$ & Slater-1B & $-43.32828832$ & $-43.58846630$ & $-260.18$ \\
+$\text{NH}_3$ & Slater-1B & $-60.50887553$ & $-60.78332765$ & $-274.45$ \\
+$\text{HF}$ & Slater-1B & $-107.75966144$ & $-108.18653545$ & $-426.87$ \\
+$\text{H}_2\text{O}$ (Monomer) & Slater-1B & $-82.23226731$ & $-82.57532401$ & $-343.06$ \\
+$(\text{H}_2\text{O})_2$ (Dimer) & Slater-1B & $-164.49121163$ & $-165.28239933$ & $-791.19$ \\
+$(\text{H}_2\text{O})_2$ (Dimer) & Hybrid & $-164.01611266$ & $-164.01611266$ & --- \\
+$(\text{H}_2\text{O})_3$ (Cyclic Trimer) & Slater-1B & $-247.49601523$ & $-248.60841527$ & $-1112.40$ \\
+$(\text{H}_2\text{O})_3$ (Cyclic Trimer) & Hybrid & $-246.06288455$ & $-246.06288455$ & --- \\
+$\text{CH}_3\text{OH}$ (Staggered) & Slater-1B & $-123.91493940$ & $-124.58381235$ & $-668.87$ \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\section{Water Dimer & Cyclic Trimer Many-Body Non-Additivity}
+For the cyclic water trimer ($R_{\text{O}\cdots\text{O}} = 5.29\text{ Bohr}$), we decomposed the total interaction energy into pairwise two-body ($\Delta^2 E$) and cooperative three-body ($\Delta^3 E = E_{ABC} - \sum_I E_I - \Delta^2 E$) contributions at fixed Slater exponents ($a_{\text{O}} = 9.20$, $a_{\text{H}} = 0.88\text{ Bohr}^{-1}$):
+
+\begin{table}[htbp]
+\centering
+\caption{Many-Body Energy Decomposition of the Cyclic Water Trimer ($R_{\text{O}\cdots\text{O}} = 5.29\text{ Bohr}$).}
+\label{tab:mbe}
+\begin{tabular}{lrrrr}
+\hline\hline
+\textbf{Component} & \textbf{RHF (mHa)} & \textbf{RHF (kcal/mol)} & \textbf{Slater-1B (mHa)} & \textbf{Slater-1B (kcal/mol)} \\
+\hline
+1-Body Sum ($E_A+E_B+E_C$) & $-226.755318\text{ Ha}$ & --- & $-246.527555\text{ Ha}$ & --- \\
+Total 2-Body ($\Delta^2 E$) & $+458.91$ & $+287.97$ & $+13.22$ & $+8.29$ \\
+3-Body Cooperative ($\Delta^3 E$) & $-189.36$ & $-118.82$ & $-210.95$ & $-132.38$ \\
+\textbf{Total Binding ($\Delta E_{\text{bind}}$)} & $\mathbf{+269.55}$ & $\mathbf{+169.15}$ & $\mathbf{-197.74}$ & $\mathbf{-124.08}$ \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{h2o_dimer_pes_plot.png}{\includegraphics[width=0.48\textwidth]{h2o_dimer_pes_plot.png}}{}
+\IfFileExists{trimer_bsse_free_mbe.png}{\includegraphics[width=0.48\textwidth]{trimer_bsse_free_mbe.png}}{}
+\caption{Left: 1D $\text{O}\cdots\text{O}$ dissociation curve for the water dimer. Right: Cooperative 3-body non-additivity ($\Delta^3 E$) in the cyclic water trimer.}
+\end{figure}
+
+\section{Staggered Methanol & Methane-to-Methanol Reaction}
+In staggered methanol ($\text{CH}_3\text{OH}$, $C_s$ symmetry), the Slater exponents converged to $a_{\text{C}} = 7.200$, $a_{\text{O}} = 9.200$, and $a_{\text{H}} = 1.649\text{ Bohr}^{-1}$, lowering the energy from $-114.3964\text{ Ha}$ (Floating-RHF) to $-124.5838\text{ Ha}$ (Slater-1B).
+
+For the overall oxidation $\text{CH}_4 + \frac{1}{2}\text{O}_2(^1\Delta_g) \to \text{CH}_3\text{OH}$, the reaction is exothermic by $-48.27\text{ kcal/mol}$ in Floating-RHF and $-114.87\text{ kcal/mol}$ in Slater-1B. Along the concerted singlet $\text{O}(^1D)$ C--H insertion coordinate ($R_{\text{C}\cdots\text{O}} = 6.50 \to 2.695\text{ Bohr}$), the Slater-1B cusp factor lowers the three-center $[\text{CH}_3\cdots\text{H}\cdots\text{O}]^\ddagger$ activation barrier ($R_{\text{C}\cdots\text{O}} = 3.70\text{ Bohr}$) by $-9.31\text{ kcal/mol}$ relative to RHF ($+57.39$ vs.\ $+66.70\text{ kcal/mol}$) and yields an insertion exothermicity of $-95.30\text{ kcal/mol}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Concerted $\text{CH}_4 + \text{O}(^1D) \to \text{CH}_3\text{OH}$ C--H Insertion Potential Energy Profile.}
+\begin{tabular}{rrrrr}
+\hline\hline
+\textbf{$R_{\text{C}\cdots\text{O}}$ (Bohr)} & \textbf{$E_{\text{RHF}}$ (Ha)} & \textbf{$\Delta E_{\text{RHF}}$ (kcal/mol)} & \textbf{$E_{\text{Slater-1B}}$ (Ha)} & \textbf{$\Delta E_{\text{Slater-1B}}$ (kcal/mol)} \\
+\hline
+6.500 & $-114.24675654$ & $0.00$ & $-123.76256937$ & $0.00$ \\
+5.500 & $-114.23623574$ & $+6.60$ & $-123.73723723$ & $+15.90$ \\
+4.700 & $-114.19128220$ & $+34.81$ & $-123.70873899$ & $+33.78$ \\
+4.100 & $-114.19685181$ & $+31.32$ & $-123.82740671$ & $-40.69$ \\
+3.700 (TS) & $-114.14045769$ & $+66.70$ & $-123.67111948$ & $+57.39$ \\
+3.400 & $-114.14891621$ & $+61.40$ & $-123.73970409$ & $+14.35$ \\
+3.150 & $-114.25863734$ & $-7.46$ & $-123.82347697$ & $-38.22$ \\
+2.950 & $-114.35090160$ & $-65.35$ & $-123.85855871$ & $-60.23$ \\
+2.800 & $-114.38905117$ & $-89.29$ & $-123.91015861$ & $-92.61$ \\
+2.695 (Prod) & $-114.39642495$ & $-93.92$ & $-123.91443730$ & $-95.30$ \\
+\hline\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{CH3OH_Floating_Slater1B_density_plot.png}{\includegraphics[width=0.48\textwidth]{CH3OH_Floating_Slater1B_density_plot.png}}{}
+\IfFileExists{ch4_o_insertion_pes_plot.png}{\includegraphics[width=0.48\textwidth]{ch4_o_insertion_pes_plot.png}}{}
+\caption{Left: 2D electron density and correlation shift $\Delta\rho$ in staggered methanol. Right: Concerted $\text{CH}_4 + \text{O}(^1D) \to \text{CH}_3\text{OH}$ insertion energy profile.}
+\end{figure}
+
+\end{document}

@@ -19,6 +19,35 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
+def _render_density_panel(Z_grid, Y_grid, rho_rhf, rho_tc, drho, title_tag: str, out_png: str, unit_lbl: str):
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), constrained_layout=True)
+
+    im0 = axes[0].contourf(Z_grid, Y_grid, np.log10(np.clip(rho_rhf, 1e-9, None)), levels=28, cmap="viridis")
+    axes[0].set_title(r"RHF $\log_{10}\rho(y,z)$")
+    axes[0].set_xlabel("z (Bohr)")
+    axes[0].set_ylabel("y (Bohr)")
+    axes[0].set_aspect("equal", adjustable="box")
+    plt.colorbar(im0, ax=axes[0], label=unit_lbl)
+
+    im1 = axes[1].contourf(Z_grid, Y_grid, np.log10(np.clip(rho_tc, 1e-9, None)), levels=28, cmap="viridis")
+    axes[1].set_title(r"Hall-TC $\log_{10}\rho(y,z)$")
+    axes[1].set_xlabel("z (Bohr)")
+    axes[1].set_aspect("equal", adjustable="box")
+    plt.colorbar(im1, ax=axes[1], label=unit_lbl)
+
+    vmax = max(np.percentile(np.abs(drho), 98.5), 1e-8)
+    im2 = axes[2].contourf(Z_grid, Y_grid, drho, levels=32, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
+    axes[2].set_title(r"Correlation Shift $\Delta\rho = \rho_{\mathrm{TC}} - \rho_{\mathrm{RHF}}$")
+    axes[2].set_xlabel("z (Bohr)")
+    axes[2].set_aspect("equal", adjustable="box")
+    plt.colorbar(im2, ax=axes[2], label=r"$\Delta\rho$")
+
+    fig.suptitle(title_tag, fontsize=12, fontweight="bold")
+    fig.savefig(out_png, dpi=220)
+    plt.close(fig)
+    print(f"[Density] Saved {out_png}")
+
+
 def plot_density(csv_path: str):
     with open(csv_path, encoding="utf-8") as f:
         reader = list(csv.reader(f))
@@ -26,38 +55,30 @@ def plot_density(csv_path: str):
     y_vals = sorted({float(r[0]) for r in rows})
     z_vals = sorted({float(r[1]) for r in rows})
     ny, nz = len(y_vals), len(z_vals)
+    Z_grid, Y_grid = np.meshgrid(z_vals, y_vals)
+
+    stem = os.path.splitext(os.path.basename(csv_path))[0]
 
     rho_rhf = np.array([float(r[2]) for r in rows]).reshape(ny, nz)
     rho_tc  = np.array([float(r[3]) for r in rows]).reshape(ny, nz)
     drho    = np.array([float(r[4]) for r in rows]).reshape(ny, nz)
-    Z_grid, Y_grid = np.meshgrid(z_vals, y_vals)
+    _render_density_panel(
+        Z_grid, Y_grid, rho_rhf, rho_tc, drho,
+        f"2D Electron Density (x=0 Slice): {stem}",
+        f"{stem}_plot.png",
+        r"$\log_{10}(\rho / a_0^{-3})$",
+    )
 
-    stem = os.path.splitext(os.path.basename(csv_path))[0]
-    out_png = f"{stem}_plot.png"
-
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), constrained_layout=True)
-
-    im0 = axes[0].contourf(Z_grid, Y_grid, np.log10(np.clip(rho_rhf, 1e-9, None)), levels=28, cmap="viridis")
-    axes[0].set_title(r"RHF $\log_{10}\rho(y,z)$")
-    axes[0].set_xlabel("z (Bohr)")
-    axes[0].set_ylabel("y (Bohr)")
-    plt.colorbar(im0, ax=axes[0], label=r"$\log_{10}(\rho / a_0^{-3})$")
-
-    im1 = axes[1].contourf(Z_grid, Y_grid, np.log10(np.clip(rho_tc, 1e-9, None)), levels=28, cmap="viridis")
-    axes[1].set_title(r"Hall-TC $\log_{10}\rho(y,z)$")
-    axes[1].set_xlabel("z (Bohr)")
-    plt.colorbar(im1, ax=axes[1], label=r"$\log_{10}(\rho / a_0^{-3})$")
-
-    vmax = max(np.percentile(np.abs(drho), 98.5), 1e-8)
-    im2 = axes[2].contourf(Z_grid, Y_grid, drho, levels=32, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
-    axes[2].set_title(r"Correlation Shift $\Delta\rho = \rho_{\mathrm{TC}} - \rho_{\mathrm{RHF}}$")
-    axes[2].set_xlabel("z (Bohr)")
-    plt.colorbar(im2, ax=axes[2], label=r"$\Delta\rho\; (a_0^{-3})$")
-
-    fig.suptitle(f"2D Electron Density & Correlation Hole: {stem}", fontsize=12, fontweight="bold")
-    fig.savefig(out_png, dpi=220)
-    plt.close(fig)
-    print(f"[Density] Saved {out_png}")
+    if len(header) >= 8 and "rho_HallTC_proj" in header:
+        pr_rhf = np.array([float(r[5]) for r in rows]).reshape(ny, nz)
+        pr_tc  = np.array([float(r[6]) for r in rows]).reshape(ny, nz)
+        pdrho  = np.array([float(r[7]) for r in rows]).reshape(ny, nz)
+        _render_density_panel(
+            Z_grid, Y_grid, pr_rhf, pr_tc, pdrho,
+            f"2D Electron Density (x-Integrated Projection): {stem}",
+            f"{stem}_proj_plot.png",
+            r"$\log_{10}(\int\rho\,dx / a_0^{-2})$",
+        )
 
 
 def plot_1d_pes(csv_path: str):
@@ -141,10 +162,10 @@ def dispatch(path: str):
         header = next(csv.reader(f), [])
     if "rho_RHF" in header:
         plot_density(path)
-    elif "2d_pes" in os.path.basename(path).lower() or (len(header) == 3 and "E_" in header[2]):
-        plot_2d_pes(path)
     elif len(header) >= 3 and "E_RHF" in header[1]:
         plot_1d_pes(path)
+    elif "2d_pes" in os.path.basename(path).lower() or (len(header) == 3 and "E_" in header[2]):
+        plot_2d_pes(path)
     else:
         print(f"Skipping unrecognized CSV format: {path}")
 

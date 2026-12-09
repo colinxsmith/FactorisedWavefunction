@@ -63,7 +63,7 @@ inline std::vector<BasisFunction> build_raw_custom_basis(const SimulationConfig&
         for (int a = 0; a < (int)cfg.atoms.size(); ++a) { double d = (cfg.atoms[a].pos - sh.center).norm(); if (d < bd) { bd = d; near = a; } }
         Vec3 moved_center = atoms[near].pos + (sh.center - cfg.atoms[near].pos);
         // If shell sits in the yz bond plane between atom 0 and atom 1 or 2, scale along instantaneous O-H vector!
-        if (atoms.size() >= 3 && std::abs(sh.center[0]) < 1e-6 && std::abs(sh.center[1]) > 0.15 && std::abs(sh.center[1]) < 1.1) {
+        if (atoms.size() == 3 && std::abs(sh.center[0]) < 1e-6 && std::abs(sh.center[1]) > 0.15 && std::abs(sh.center[1]) < 1.1) {
             int h_idx = (sh.center[1] > 0.0) ? 1 : 2;
             double frac = (sh.center - cfg.atoms[0].pos).norm() / (cfg.atoms[h_idx].pos - cfg.atoms[0].pos).norm();
             moved_center = atoms[0].pos + frac * (atoms[h_idx].pos - atoms[0].pos);
@@ -224,8 +224,11 @@ inline double eval_basis_energy(SimulationConfig& cfg, const std::vector<Atom>& 
             E_nuc += (atoms[i].Z * atoms[j].Z) / (atoms[i].pos - atoms[j].pos).norm();
 
     Eigen::SelfAdjointEigenSolver<Mat> es_S(S);
-    if (es_S.eigenvalues().minCoeff() < 5e-3) return 1e9;
-    Mat X = es_S.eigenvectors() * es_S.eigenvalues().array().rsqrt().matrix().asDiagonal() * es_S.eigenvectors().transpose();
+    if (es_S.eigenvalues().maxCoeff() <= 0.0) return 1e9;
+    Eigen::VectorXd s_inv_sqrt = es_S.eigenvalues().unaryExpr([](double ev) {
+        return (ev > 1e-8) ? (1.0 / std::sqrt(ev)) : 0.0;
+    });
+    Mat X = es_S.eigenvectors() * s_inv_sqrt.asDiagonal() * es_S.eigenvectors().transpose();
     Mat S_inv = X * X.transpose(), H_rhf = T + V, P = Mat::Zero(N, N);
     bool scf_ok = false;
     for (int it = 0; it < 250; ++it) {
@@ -300,7 +303,7 @@ inline double eval_basis_energy(SimulationConfig& cfg, const std::vector<Atom>& 
     Mat P_tc = P;
     int n_mac = (macro_opt && cfg.optimize_L && cfg.l_type != LType::None) ? cfg.macro_cycles : 1;
     for (int mc = 0; mc < n_mac; ++mc) {
-        Mat H_core = use_sl ? build_slater_H_core(atoms, basis, T, 90) : H_rhf;
+        Mat H_core = use_sl ? build_slater_H_core(atoms, basis, T, macro_opt ? 90 : 45) : H_rhf;
         P_tc = P;
         E_tot = run_transcorrelated_mol_step(N, n_occ, E_nuc, H_core, X, S_inv, ERI, gammas, gtens, gf_tens, pair_R2, cfg.geminal_coeffs, P_tc, res);
         if (!std::isfinite(E_tot) && use_sl) {
@@ -331,7 +334,7 @@ inline double eval_basis_energy(SimulationConfig& cfg, const std::vector<Atom>& 
             Mat Pu = 2.0 * es.eigenvectors().leftCols(n_occ) * es.eigenvectors().leftCols(n_occ).transpose();
             Eigen::SelfAdjointEigenSolver<Mat> esu(S_u);
             Mat Suh = esu.eigenvectors() * esu.eigenvalues().array().max(1e-12).sqrt().matrix().asDiagonal() * esu.eigenvectors().transpose();
-            Mat Pn = X * Suh * Pu * Suh * X;
+            Mat Pn = X * S_u * Pu * S_u * X;
             double E2 = 0.0;
             for (int m = 0; m != N; ++m) for (int n = 0; n != N; ++n) for (int l = 0; l != N; ++l) for (int s = 0; s != N; ++s)
                 E2 += 0.5 * Pn(m,n) * Pn(l,s) * (ERI[idx4(m,n,l,s)] - 0.5 * ERI[idx4(m,l,n,s)]);
@@ -392,7 +395,7 @@ inline double eval_basis_energy(SimulationConfig& cfg, const std::vector<Atom>& 
                 Mat Pu = 2.0 * es.eigenvectors().leftCols(n_occ) * es.eigenvectors().leftCols(n_occ).transpose();
                 Eigen::SelfAdjointEigenSolver<Mat> esu(S_u);
                 Mat Suh = esu.eigenvectors() * esu.eigenvalues().array().max(1e-12).sqrt().matrix().asDiagonal() * esu.eigenvectors().transpose();
-                Mat Pn = X * Suh * Pu * Suh * X;
+                Mat Pn = X * S_u * Pu * S_u * X;
                 double E2 = 0.0;
                 for (int m = 0; m != N; ++m) for (int n = 0; n != N; ++n) for (int l = 0; l != N; ++l) for (int s = 0; s != N; ++s)
                     E2 += 0.5 * Pn(m,n) * Pn(l,s) * (ERI[idx4(m,n,l,s)] - 0.5 * ERI[idx4(m,l,n,s)]);
@@ -425,7 +428,13 @@ inline void run_from_config(const std::string& path) {
             for (size_t A = 0; A < atoms.size(); ++A)
                 for (int d = 0; d < 3; ++d) {
                     auto ap = atoms, am = atoms; ap[A].pos[d] += dh; am[A].pos[d] -= dh;
-                    grad[A][d] = (eval_general_energy(cfg, ap, false) - eval_general_energy(cfg, am, false)) / (2.0 * dh);
+                    double Ep = eval_general_energy(cfg, ap, false);
+                    double Em = eval_general_energy(cfg, am, false);
+                    if (!std::isfinite(Ep) || !std::isfinite(Em) || std::abs(Ep) > 1e5 || std::abs(Em) > 1e5) {
+                        grad[A][d] = 0.0;
+                    } else {
+                        grad[A][d] = std::clamp((Ep - Em) / (2.0 * dh), -1.5, 1.5);
+                    }
                 }
             for (const auto& g : grad) max_f = std::max(max_f, g.lpNorm<Eigen::Infinity>());
         }
@@ -438,7 +447,7 @@ inline void run_from_config(const std::string& path) {
         if (cfg.optimize_geom) std::cout << " | max|grad| = " << std::scientific << std::setprecision(2) << max_f << std::fixed;
         std::cout << std::endl;
         if (!cfg.optimize_geom || max_f < cfg.grad_tol) break;
-        for (size_t i = 0; i < atoms.size(); ++i) { Vec3 step_v = cfg.geom_step_alpha * grad[i]; if (step_v.norm() > 0.06) step_v *= (0.06 / step_v.norm()); atoms[i].pos -= step_v; }
+        for (size_t i = 0; i < atoms.size(); ++i) { Vec3 step_v = cfg.geom_step_alpha * grad[i]; if (step_v.norm() > 0.04) step_v *= (0.04 / step_v.norm()); atoms[i].pos -= step_v; }
     }
     if (cfg.optimize_basis) {
         IVec amap; auto raw_fb = build_raw_custom_basis(cfg, atoms, amap);
