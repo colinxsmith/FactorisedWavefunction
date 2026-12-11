@@ -1,0 +1,62 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\title{\textbf{Evaluation of the Three-Dimensional Gaussian Integral $\int_{\mathbb{R}^3} |\mathbf{r} - \mathbf{a}| e^{-\alpha |\mathbf{r} - \mathbf{b}|^2} \, d^3\mathbf{r}$ in Terms of the Boys Function $F_0(T)$}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Closed-Form Result via $F_0(T)$}
+Consider the three-dimensional Cartesian integral over $\mathbf{r} = (x,y,z) \in \mathbb{R}^3$:
+\begin{equation}
+I(\alpha, \mathbf{a}, \mathbf{b}) = \int_{\mathbb{R}^3} |\mathbf{r} - \mathbf{a}| \, e^{-\alpha |\mathbf{r} - \mathbf{b}|^2} \, d^3\mathbf{r},
+\end{equation}
+where $\alpha > 0$, $\mathbf{a} = (a_x, a_y, a_z)$, and $\mathbf{b} = (b_x, b_y, b_z)$. Defining the squared separation distance and dimensionless Boys argument
+\begin{equation}
+R^2 = |\mathbf{b} - \mathbf{a}|^2 = (b_x - a_x)^2 + (b_y - a_y)^2 + (b_z - a_z)^2, \qquad T = \alpha R^2,
+\end{equation}
+the integral evaluates in closed form using only the zero-order Boys function $F_0(T) = \int_0^1 e^{-T t^2} \, dt$:
+\begin{equation}
+I(\alpha, \mathbf{a}, \mathbf{b}) = \frac{\pi}{\alpha^2} \Bigl[ (2T + 1)\,F_0(T) + e^{-T} \Bigr].
+\end{equation}
+
+\section{Derivation}
+Shifting the integration variable to $\mathbf{u} = \mathbf{r} - \mathbf{a}$ and setting $\mathbf{R} = \mathbf{b} - \mathbf{a}$ ($R = |\mathbf{R}|$) gives
+\begin{equation}
+I = \int_{\mathbb{R}^3} u \, e^{-\alpha |\mathbf{u} - \mathbf{R}|^2} \, d^3\mathbf{u}.
+\end{equation}
+Aligning the polar axis along $\mathbf{R}$ so that $|\mathbf{u} - \mathbf{R}|^2 = u^2 + R^2 - 2uR\cos\theta$ and integrating over the azimuthal angle $\phi \in [0, 2\pi)$ and polar cosine $\mu = \cos\theta \in [-1, 1]$:
+\begin{align}
+I &= 2\pi \int_0^\infty u^3 e^{-\alpha(u^2 + R^2)} \left( \int_{-1}^{1} e^{2\alpha u R \mu} \, d\mu \right) du \nonumber \\
+  &= \frac{\pi}{\alpha R} \int_0^\infty u^2 \Bigl( e^{-\alpha(u - R)^2} - e^{-\alpha(u + R)^2} \Bigr) du.
+\end{align}
+Making the change of variable $u \mapsto -u$ in the second term merges the two half-line integrals into a single Gaussian integral over $(-\infty, \infty)$:
+\begin{equation}
+I = \frac{\pi}{\alpha R} \int_{-\infty}^{\infty} u^2 e^{-\alpha(u - R)^2} \, du = \frac{\pi}{\alpha R} \sqrt{\frac{\pi}{\alpha}} \left( R^2 + \frac{1}{2\alpha} \right) \operatorname{erf}\!\left(\sqrt{\alpha}\,R\right) + \frac{\pi}{\alpha^2}\,e^{-\alpha R^2}.
+\end{equation}
+Substituting the standard identity relating the error function to the zero-order Boys function,
+\begin{equation}
+\operatorname{erf}\!\left(\sqrt{T}\right) = \frac{2\sqrt{T}}{\sqrt{\pi}}\,F_0(T), \qquad \sqrt{T} = \sqrt{\alpha}\,R,
+\end{equation}
+cancels the $1/R$ factor identically and yields
+\begin{equation}
+I(\alpha, \mathbf{a}, \mathbf{b}) = \frac{\pi}{\alpha^2} \Bigl[ (2T + 1)\,F_0(T) + e^{-T} \Bigr].
+\end{equation}
+
+\section{Limiting Behavior}
+\begin{itemize}
+    \item \textbf{Coincident Centers ($\mathbf{a} = \mathbf{b}$, $T = 0$):} Because $F_0(0) = 1$ and $e^{0} = 1$, the formula is completely nonsingular at $R = 0$:
+    \begin{equation}
+    I(\alpha, \mathbf{a}, \mathbf{a}) = \frac{\pi}{\alpha^2} \bigl[ (0 + 1)(1) + 1 \bigr] = \frac{2\pi}{\alpha^2}.
+    \end{equation}
+    \item \textbf{Large Separation ($T = \alpha R^2 \gg 1$):} Using the asymptotic form $F_0(T) \sim \frac{1}{2}\sqrt{\frac{\pi}{T}}$ and $e^{-T} \to 0$,
+    \begin{equation}
+    I(\alpha, \mathbf{a}, \mathbf{b}) \sim \left(\frac{\pi}{\alpha}\right)^{3/2} \left( R + \frac{1}{2\alpha R} \right).
+    \end{equation}
+\end{itemize}
+
+\end{document}
